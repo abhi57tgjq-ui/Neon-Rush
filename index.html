@@ -68,9 +68,9 @@ ctx.fillStyle='#17213e';ctx.fillRect(-9,-114,4,2);ctx.fillRect(6,-114,4,2);ctx.s
 ctx.restore()}
 function update(dt){if(state!=='play')return;score+=dt*12;speed=Math.min(.78,speed+dt*.006);road=(road+dt*speed*1.2)%1;laneDraw+=(lane-laneDraw)*Math.min(1,dt*15);spawn-=dt;if(spawn<=0){spawnPattern();spawn=Math.max(.82,1.22-(speed-.48)*.55)}
 if(jump>0||jumpV>0){jump+=jumpV*dt;jumpV-=1850*dt;if(jump<0){jump=0;jumpV=0}}if(slide>0)slide=Math.max(0,slide-dt);
-for(const o of objects){o.z-=dt*speed;/* pickup/collision at the visible runner line */if(!o.hit&&o.z<.055&&o.z>-.12){o.hit=true;const sameLane=o.lane===lane;if(sameLane){if(o.type==='coin'){coins++;score+=30;$('coins').textContent=coins;tone(1046,.12,'sine',.11);tone(1568,.09,'triangle',.055,.045)}else if((o.type==='block'&&jump<48)||(o.type==='gate'&&slide<=0&&jump<55)){finish();break}}}}
-objects=objects.filter(o=>o.z>-.16);$('score').textContent=Math.floor(score)}
-function frame(t){const dt=Math.min(Math.max((t-last)/1000,0),.04);last=t;drawBackground(t);if(state==='play')update(dt);for(const o of objects.slice().sort((a,b)=>b.z-a.z)){if(o.type==='coin')drawCoin(o);else drawObstacle(o)}drawPlayer(t);requestAnimationFrame(frame)}
+for(const o of objects){o.z-=dt*speed;/* pickup/collision at the visible runner line */if(!o.hit&&o.z<.055&&o.z>-.12){const sameLane=o.lane===lane;if(sameLane){o.hit=true;if(o.type==='coin'){o.collected=true;coins++;score+=30;$('coins').textContent=coins;tone(1046,.12,'sine',.11);tone(1568,.09,'triangle',.055,.045)}else{o.hit=true;if((o.type==='block'&&jump<48)||(o.type==='gate'&&slide<=0&&jump<55)){finish();break}}}else if(o.type==='coin'&&o.z<-.12){o.hit=true}}}
+objects=objects.filter(o=>o.z>-.16&&!o.collected);$('score').textContent=Math.floor(score)}
+function frame(t){const dt=Math.min(Math.max((t-last)/1000,0),.04);last=t;drawBackground(t);if(state==='play')update(dt);const ordered=objects.slice().sort((a,b)=>b.z-a.z);for(const o of ordered){if(o.type!=='coin')drawObstacle(o)}drawPlayer(t);for(const o of ordered){if(o.type==='coin'&&!o.collected)drawCoin(o)}requestAnimationFrame(frame)}
 requestAnimationFrame(t=>{last=t;frame(t)});
 })();
 </script>
