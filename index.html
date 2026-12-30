@@ -12,9 +12,9 @@
 <canvas id="game"></canvas>
 <div class="hud">
  <div class="top"><div class="logo">NEON<span>•</span>RUSH</div><div class="stats"><div class="stat"><small>SCORE</small><b id="score">0</b></div><div class="stat"><small>COINS</small><b id="coins">0</b></div></div><button class="sound" id="sound" aria-label="Toggle sound">♫ ON</button></div>
- <div class="center" id="menu"><div class="panel"><div class="tag">CYBER CITY / ENDLESS RUNNER</div><h1>NEON<br><em>RUSH</em></h1><p>Race through the city, grab glowing coins and dodge the barriers. Build your combo and beat your best run.</p><button class="btn" id="start">START RUN&nbsp; ↗</button><div class="hint">← → CHANGE LANE &nbsp; • &nbsp; ↑ JUMP &nbsp; • &nbsp; ↓ SLIDE<br><span class="mobile-note">Swipe or use the buttons below</span></div></div></div>
+ <div class="center" id="menu"><div class="panel"><div class="tag">CYBER CITY / ENDLESS RUNNER</div><h1>NEON<br><em>RUSH</em></h1><p>Race through the city, grab glowing coins and dodge the barriers. Build your combo and beat your best run.</p><button class="btn" id="start">START RUN&nbsp; ↗</button><br><button class="btn" id="openShop" style="margin-top:12px;background:linear-gradient(100deg,#ffe66d,#ff9c35);">HERO SHOP&nbsp; 🛒</button><div class="hint">← → CHANGE LANE &nbsp; • &nbsp; ↑ JUMP &nbsp; • &nbsp; ↓ SLIDE<br><span class="mobile-note">Swipe or use the buttons below</span></div></div></div>
  <div class="center hidden" id="over"><div class="panel"><div class="tag">RUN COMPLETE</div><h1 style="font-size:48px">GAME<br><em>OVER</em></h1><p id="result">Score 0 • Coins 0</p><button class="btn" id="again">PLAY AGAIN&nbsp; ↗</button><div class="hint" id="best"></div></div></div>
- <div class="controls" id="controls"><button data-act="left">←</button><button data-act="jump">↑</button><button data-act="slide">↓</button><button data-act="right">→</button></div>
+ <div class="center hidden" id="shop"><div class="panel" style="max-height:88vh;overflow:auto"><div class="tag">UNLOCK YOUR LEGENDS</div><h1 style="font-size:42px">HERO <em>SHOP</em></h1><p>Lifetime coins: <b id="bankCoins">0</b></p><div id="heroCards" style="display:grid;gap:10px;text-align:left"></div><button class="btn" id="closeShop" style="margin-top:16px">BACK</button></div></div>\n <div class="controls" id="controls"><button data-act="left">←</button><button data-act="jump">↑</button><button data-act="slide">↓</button><button data-act="right">→</button></div>
  <div id="powerstatus" style="position:absolute;top:66px;right:14px;color:#ffe66d;font:900 11px system-ui;text-align:right;text-shadow:0 1px 8px #000"></div><div class="bottom" id="bottom">DODGE • COLLECT • SURVIVE</div><div id="fpsmeter" style="position:absolute;top:66px;left:14px;color:#79eaff;font:10px monospace;opacity:.8">FPS: --</div>
 </div>
 <script>
@@ -22,8 +22,8 @@
 const canvas=document.getElementById('game'),screenCtx=canvas.getContext('2d',{alpha:false}),buffer=document.createElement('canvas'),ctx=buffer.getContext('2d',{alpha:false});
 const bgCanvas=document.createElement('canvas'),bgctx=bgCanvas.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
-let W=0,H=0,D=0,last=0,fpsFrames=0,fpsStamp=0,state='menu',lane=0,laneDraw=0,jump=0,jumpV=0,slide=0,score=0,coins=0,speed=.48,spawn=0,objects=[],road=0,best=0,muted=false,audio=null,musicTimer=null,musicStep=0,stars=[],powerupSpawn=13,magnetTime=0,doubleTime=0;
-try{best=+(localStorage.getItem('neonRushBest')||0)}catch(e){}
+let W=0,H=0,D=0,last=0,fpsFrames=0,fpsStamp=0,state='menu',lane=0,laneDraw=0,jump=0,jumpV=0,slide=0,score=0,coins=0,speed=.48,spawn=0,objects=[],road=0,best=0,muted=false,audio=null,musicTimer=null,musicStep=0,stars=[],powerupSpawn=13,magnetTime=0,doubleTime=0,totalCoins=0,selectedHero='spider',unlockedHeroes=['spider'];
+try{best=+(localStorage.getItem('neonRushBest')||0);totalCoins=+(localStorage.getItem('neonRushCoins')||0);unlockedHeroes=JSON.parse(localStorage.getItem('neonRushHeroes')||'[\"spider\"]');selectedHero=localStorage.getItem('neonRushHero')||'spider';if(!unlockedHeroes.includes('spider'))unlockedHeroes.unshift('spider');if(!unlockedHeroes.includes(selectedHero))selectedHero='spider'}catch(e){}
 let resizeTimer=0;function applyResize(){const nw=innerWidth,nh=innerHeight,nd=Math.min(window.devicePixelRatio||1,1.5);if(nw===W&&nh===H&&nd===D)return;W=nw;H=nh;D=nd;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);buffer.width=canvas.width;buffer.height=canvas.height;ctx.setTransform(D,0,0,D,0,0);ctx.imageSmoothingEnabled=true;bgCanvas.width=canvas.width;bgCanvas.height=canvas.height;bgctx.setTransform(D,0,0,D,0,0);bgctx.imageSmoothingEnabled=true;stars=Array.from({length:W<700?6:12},()=>({x:Math.random()*W,y:Math.random()*H*.34,r:Math.random()*1.6+.3}));buildStaticBackground()}
 function resize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(applyResize,180)}
 addEventListener('resize',resize);applyResize();
@@ -38,7 +38,7 @@ function action(a){if(state!=='play')return;if(a==='left')lane=Math.max(-1,lane-
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();const map={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowup:'jump',w:'jump',' ':'jump',arrowdown:'slide',s:'slide'};if(map[k]){e.preventDefault();action(map[k])}});
 let sx=0,sy=0;canvas.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});canvas.addEventListener('pointerup',e=>{if(state!=='play')return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;if(Math.abs(dx)>Math.abs(dy))action(dx>0?'right':'left');else action(dy<0?'jump':'slide')});
 $('controls').addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-act]');if(b){e.preventDefault();action(b.dataset.act)}});
-$('start').onclick=start;$('again').onclick=start;$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♫ OFF':'♫ ON';if(muted)stopMusic();else audioOn()};
+$('start').onclick=start;$('again').onclick=start;$('openShop').onclick=()=>{renderShop();$('menu').classList.add('hidden');$('shop').classList.remove('hidden')};$('closeShop').onclick=()=>{$('shop').classList.add('hidden');$('menu').classList.remove('hidden')};$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♫ OFF':'♫ ON';if(muted)stopMusic();else audioOn()};
 function roadPoint(z,l){const p=Math.max(0,Math.min(1.15,1-z)),y=H*.28+p*p*H*.68,half=W*(.075+p*.37);return{x:W/2+l*half*.58,y,scale:.2+p*1.35,half}}
 function buildStaticBackground(){
 const c=bgctx;c.clearRect(0,0,W,H);const horizon=H*.27,floor=H*1.04;
@@ -69,7 +69,7 @@ ctx.shadowColor='#ff35c8';ctx.shadowBlur=0;const g=ctx.createLinearGradient(-28,
 ctx.shadowColor='#36eaff';ctx.shadowBlur=0;ctx.strokeStyle='#146b94';ctx.lineWidth=15;ctx.beginPath();ctx.moveTo(-36,-2);ctx.lineTo(-36,-54);ctx.lineTo(36,-54);ctx.lineTo(36,-2);ctx.stroke();ctx.strokeStyle='#7af6ff';ctx.lineWidth=7;ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#ff4bd8';ctx.fillRect(-29,-49,8,6);ctx.fillRect(21,-49,8,6)
 }ctx.restore()
 }
-function drawPlayer(t){
+function drawSpiderPlayer(t){
 const p=roadPoint(0,laneDraw),x=p.x,base=H*.905-jump,sliding=slide>0,run=Math.sin(t*.018),stride=run*12;
 ctx.save();ctx.translate(x,base);ctx.scale(.78,.78);
 ctx.fillStyle='#02061599';ctx.beginPath();ctx.ellipse(0,5,31,9,0,0,Math.PI*2);ctx.fill();
@@ -110,7 +110,44 @@ const lens=ctx.createLinearGradient(0,-132,0,-108);lens.addColorStop(0,'#ffffff'
 ctx.save();ctx.strokeStyle='#5b102b';ctx.globalAlpha=.65;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(0,-139);ctx.lineTo(0,-96);ctx.moveTo(-17,-117);ctx.lineTo(17,-117);ctx.moveTo(-13,-133);ctx.lineTo(13,-101);ctx.moveTo(13,-133);ctx.lineTo(-13,-101);ctx.stroke();for(let r of [8,14,19]){ctx.beginPath();ctx.ellipse(0,-117,r,r*1.08,0,0,Math.PI*2);ctx.stroke()}ctx.restore();
 webPattern(-13,-86,13,-47,8);shine();ctx.restore()
 }
-function update(dt){if(state!=='play')return;score+=dt*12;speed=Math.min(.78,speed+dt*.006);road=(road+dt*speed*1.2)%1;laneDraw+=(lane-laneDraw)*Math.min(1,dt*15);magnetTime=Math.max(0,magnetTime-dt);doubleTime=Math.max(0,doubleTime-dt);powerupSpawn-=dt;if(powerupSpawn<=0){objects.push({lane:Math.floor(Math.random()*3)-1,z:1.12,type:'powerup',power:Math.random()<.5?'magnet':'double',hit:false});powerupSpawn=15+Math.random()*9}spawn-=dt;if(spawn<=0){spawnPattern();spawn=Math.max(1.05,1.45-(speed-.48)*.35)}
+
+function renderShop(){
+ $('bankCoins').textContent=totalCoins;
+ const heroes=[['spider','Spider-Man',0,'Your starter hero'],['hulk','Hulk',250,'Massive strength • 250 coins'],['captain','Captain America',500,'Vibranium shield • 500 coins'],['thor','Thor',1000,'Thunder warrior • 1,000 coins']];
+ $('heroCards').innerHTML=heroes.map(([id,name,cost,desc])=>{const own=unlockedHeroes.includes(id),active=selectedHero===id;return '<div style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid '+(active?'#ffe66d':'#4beaff55')+';border-radius:14px;background:#101a35"><div style="flex:1"><b style="font-size:16px">'+name+'</b><div style="font-size:11px;color:#a9bddc;margin-top:4px">'+desc+'</div></div><button data-hero="'+id+'" style="border:0;border-radius:10px;padding:10px 12px;font-weight:900;background:'+(active?'#53e8a5':own?'#49d9ff':'#ffbd4a')+';color:#071022">'+(active?'EQUIPPED':own?'SELECT':('BUY '+cost))+'</button></div>'}).join('');
+ $('heroCards').querySelectorAll('button[data-hero]').forEach(b=>b.onclick=()=>{const id=b.dataset.hero,prices={hulk:250,captain:500,thor:1000};if(unlockedHeroes.includes(id)){selectedHero=id}else if(totalCoins>=prices[id]){totalCoins-=prices[id];unlockedHeroes.push(id);selectedHero=id;try{localStorage.setItem('neonRushCoins',totalCoins);localStorage.setItem('neonRushHeroes',JSON.stringify(unlockedHeroes));localStorage.setItem('neonRushHero',selectedHero)}catch(e){} }else{b.textContent='NEED MORE COINS';return}try{localStorage.setItem('neonRushHero',selectedHero);localStorage.setItem('neonRushHeroes',JSON.stringify(unlockedHeroes))}catch(e){}renderShop()});
+}
+function drawAltHero(t){
+ const p=roadPoint(0,laneDraw),x=p.x,base=H*.905-jump,run=Math.sin(t*.018),stride=run*9;
+ ctx.save();ctx.translate(x,base);ctx.scale(.8,.8);ctx.fillStyle='#02061599';ctx.beginPath();ctx.ellipse(0,5,32,9,0,0,Math.PI*2);ctx.fill();
+ const h=selectedHero;
+ const green=ctx.createLinearGradient(-24,-120,24,0);green.addColorStop(0,'#d5ff9a');green.addColorStop(.25,'#65d82d');green.addColorStop(.65,'#238c20');green.addColorStop(1,'#0b401d');
+ const blue=ctx.createLinearGradient(-24,-120,24,0);blue.addColorStop(0,'#b8eaff');blue.addColorStop(.25,'#246bd0');blue.addColorStop(.7,'#102c76');blue.addColorStop(1,'#071333');
+ const silver=ctx.createLinearGradient(-20,-100,20,0);silver.addColorStop(0,'#fff4c0');silver.addColorStop(.4,'#8b9bb6');silver.addColorStop(1,'#35435d');
+ // cape for Thor
+ if(h==='thor'){ctx.fillStyle='#a5122d';ctx.beginPath();ctx.moveTo(-16,-91);ctx.lineTo(-31,-20);ctx.quadraticCurveTo(0,-8,31,-20);ctx.lineTo(16,-91);ctx.closePath();ctx.fill()}
+ // legs
+ ctx.lineCap='round';ctx.lineWidth=18;ctx.strokeStyle=h==='hulk'?'#174c20':blue;ctx.beginPath();ctx.moveTo(-9,-38);ctx.lineTo(-14+stride,-12);ctx.moveTo(9,-38);ctx.lineTo(14-stride,-12);ctx.stroke();
+ ctx.fillStyle=h==='hulk'?green: h==='thor'?silver:blue;ctx.beginPath();ctx.roundRect(-25+stride,-13,22,13,5);ctx.roundRect(3-stride,-13,22,13,5);ctx.fill();
+ // torso / shoulders
+ ctx.fillStyle=h==='hulk'?green:h==='thor'?silver:blue;ctx.strokeStyle=h==='hulk'?'#b9ff85':'#9ceaff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-14,-91);ctx.quadraticCurveTo(-30,-91,-24,-72);ctx.lineTo(-18,-40);ctx.quadraticCurveTo(0,-31,18,-40);ctx.lineTo(24,-72);ctx.quadraticCurveTo(30,-91,14,-91);ctx.closePath();ctx.fill();ctx.stroke();
+ if(h==='captain'){ctx.fillStyle='#d9233e';ctx.fillRect(-16,-83,32,9);ctx.fillStyle='#fff';ctx.fillRect(-15,-73,30,8);ctx.fillStyle='#d9233e';ctx.fillRect(-14,-63,28,8);ctx.fillStyle='#fff';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText('A',0,-104)}
+ if(h==='hulk'){ctx.fillStyle='#263b1c';ctx.fillRect(-14,-78,28,8);ctx.fillStyle='#4b2b22';ctx.fillRect(-16,-43,32,7)}
+ if(h==='thor'){ctx.fillStyle='#a5122d';ctx.beginPath();ctx.moveTo(-12,-88);ctx.lineTo(12,-88);ctx.lineTo(8,-48);ctx.lineTo(-8,-48);ctx.closePath();ctx.fill();ctx.fillStyle='#dce8ff';ctx.fillRect(-19,-80,38,5)}
+ // arms
+ ctx.strokeStyle=h==='hulk'?'#238c20':h==='thor'?silver:blue;ctx.lineWidth=h==='hulk'?19:15;ctx.beginPath();ctx.moveTo(-18,-80);ctx.lineTo(-29,-48);ctx.moveTo(18,-80);ctx.lineTo(29,-48);ctx.stroke();
+ // head
+ ctx.fillStyle=h==='hulk'?green:h==='thor'?'#efc59b':blue;ctx.strokeStyle='#e4f8ff';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-17,-143,34,47,13);ctx.fill();ctx.stroke();
+ if(h==='captain'){ctx.fillStyle='#d9233e';ctx.beginPath();ctx.moveTo(-17,-126);ctx.lineTo(-17,-142);ctx.lineTo(17,-142);ctx.lineTo(17,-126);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('A',0,-131)}
+ else if(h==='thor'){ctx.fillStyle='#d9e6f5';ctx.fillRect(-18,-145,36,8);ctx.fillStyle='#f2f2ff';ctx.fillRect(-18,-137,5,16);ctx.fillRect(13,-137,5,16);ctx.fillStyle='#d7a04a';ctx.beginPath();ctx.arc(0,-147,5,0,Math.PI*2);ctx.fill()}
+ else {ctx.fillStyle='#17213a';ctx.fillRect(-10,-124,7,3);ctx.fillRect(3,-124,7,3)}
+ // signature gear: Captain's shield / Thor's hammer
+ if(h==='captain'){ctx.save();ctx.translate(31,-49);ctx.scale(.62,.62);ctx.fillStyle='#d92742';ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,14,0,Math.PI*2);ctx.fill();ctx.fillStyle='#2878db';ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText('★',0,5);ctx.restore()}
+ if(h==='thor'){ctx.save();ctx.translate(31,-49);ctx.rotate(-.3);ctx.fillStyle='#d5e2f5';ctx.fillRect(-5,-15,10,22);ctx.fillStyle='#7d8799';ctx.fillRect(-13,-20,26,13);ctx.restore()}
+ ctx.restore();
+}
+function drawPlayer(t){if(selectedHero==='spider')drawSpiderPlayer(t);else drawAltHero(t)}
+\nfunction update(dt){if(state!=='play')return;score+=dt*12;speed=Math.min(.78,speed+dt*.006);road=(road+dt*speed*1.2)%1;laneDraw+=(lane-laneDraw)*Math.min(1,dt*15);magnetTime=Math.max(0,magnetTime-dt);doubleTime=Math.max(0,doubleTime-dt);powerupSpawn-=dt;if(powerupSpawn<=0){objects.push({lane:Math.floor(Math.random()*3)-1,z:1.12,type:'powerup',power:Math.random()<.5?'magnet':'double',hit:false});powerupSpawn=15+Math.random()*9}spawn-=dt;if(spawn<=0){spawnPattern();spawn=Math.max(1.05,1.45-(speed-.48)*.35)}
 if(jump>0||jumpV>0){jump+=jumpV*dt;jumpV-=1850*dt;if(jump<0){jump=0;jumpV=0}}if(slide>0)slide=Math.max(0,slide-dt);
 for(const o of objects){o.z-=dt*speed;if(o.type==='coin'&&magnetTime>0&&o.z<.9&&o.z>-.1){o.lane+=(laneDraw-o.lane)*Math.min(1,dt*3.8);o.z-=dt*.72}
 if(!o.hit&&o.type==='powerup'){const pp=roadPoint(0,laneDraw),px=pp.x,py=H*.905-jump,cp=roadPoint(o.z,o.lane),cx=cp.x,cy=cp.y-65*cp.scale,cr=19*cp.scale,left=px-(slide>0?54:31),right=px+(slide>0?54:31),top=py-(slide>0?58:137),bottom=py+7,nx=Math.max(left,Math.min(cx,right)),ny=Math.max(top,Math.min(cy,bottom)),dx=cx-nx,dy=cy-ny;if(dx*dx+dy*dy<=cr*cr){o.hit=true;o.collected=true;if(o.power==='magnet'){magnetTime=8;tone(880,.16,'triangle',.08)}else{doubleTime=10;tone(1180,.18,'sine',.08)}sound(920)}else if(o.z<-.18)o.hit=true;
@@ -122,7 +159,7 @@ const left=px-(slide>0?54:31), right=px+(slide>0?54:31);
 const top=py-(slide>0?58:137), bottom=py+7;
 const nearX=Math.max(left,Math.min(cx,right)), nearY=Math.max(top,Math.min(cy,bottom));
 const dx=cx-nearX,dy=cy-nearY;
-if(dx*dx+dy*dy<=cr*cr){o.hit=true;o.collected=true;const gain=doubleTime>0?2:1;coins+=gain;score+=30*gain;$('coins').textContent=coins;tone(1046,.12,'sine',.11);tone(1568,.09,'triangle',.055,.045)}
+if(dx*dx+dy*dy<=cr*cr){o.hit=true;o.collected=true;const gain=doubleTime>0?2:1;coins+=gain;totalCoins+=gain;try{localStorage.setItem('neonRushCoins',totalCoins)}catch(e){}score+=30*gain;$('coins').textContent=coins;tone(1046,.12,'sine',.11);tone(1568,.09,'triangle',.055,.045)}
 else if(o.z<-.18){o.hit=true}
 }else if(!o.hit&&o.type!=='coin'&&o.z<.055&&o.z>-.12){const sameLane=o.lane===lane;if(sameLane){o.hit=true;if((o.type==='block'&&jump<48)||(o.type==='gate'&&slide<=0&&jump<55)){finish();break}}}}
 objects=objects.filter(o=>o.z>-.16&&!o.collected);if(objects.length>36)objects=objects.slice(-36);$('score').textContent=Math.floor(score);const status=[];if(magnetTime>0)status.push('🧲 MAGNET '+Math.ceil(magnetTime)+'s');if(doubleTime>0)status.push('2× COINS '+Math.ceil(doubleTime)+'s');$('powerstatus').textContent=status.join('  •  ')}
