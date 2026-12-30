@@ -15,14 +15,14 @@
  <div class="center" id="menu"><div class="panel"><div class="tag">CYBER CITY / ENDLESS RUNNER</div><h1>NEON<br><em>RUSH</em></h1><p>Race through the city, grab glowing coins and dodge the barriers. Build your combo and beat your best run.</p><button class="btn" id="start">START RUN&nbsp; ↗</button><div class="hint">← → CHANGE LANE &nbsp; • &nbsp; ↑ JUMP &nbsp; • &nbsp; ↓ SLIDE<br><span class="mobile-note">Swipe or use the buttons below</span></div></div></div>
  <div class="center hidden" id="over"><div class="panel"><div class="tag">RUN COMPLETE</div><h1 style="font-size:48px">GAME<br><em>OVER</em></h1><p id="result">Score 0 • Coins 0</p><button class="btn" id="again">PLAY AGAIN&nbsp; ↗</button><div class="hint" id="best"></div></div></div>
  <div class="controls" id="controls"><button data-act="left">←</button><button data-act="jump">↑</button><button data-act="slide">↓</button><button data-act="right">→</button></div>
- <div class="bottom" id="bottom">DODGE • COLLECT • SURVIVE</div><div id="fpsmeter" style="position:absolute;top:66px;left:14px;color:#79eaff;font:10px monospace;opacity:.8">FPS: --</div>
+ <div id="powerstatus" style="position:absolute;top:66px;right:14px;color:#ffe66d;font:900 11px system-ui;text-align:right;text-shadow:0 1px 8px #000"></div><div class="bottom" id="bottom">DODGE • COLLECT • SURVIVE</div><div id="fpsmeter" style="position:absolute;top:66px;left:14px;color:#79eaff;font:10px monospace;opacity:.8">FPS: --</div>
 </div>
 <script>
 (()=>{'use strict';
 const canvas=document.getElementById('game'),screenCtx=canvas.getContext('2d',{alpha:false}),buffer=document.createElement('canvas'),ctx=buffer.getContext('2d',{alpha:false});
 const bgCanvas=document.createElement('canvas'),bgctx=bgCanvas.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
-let W=0,H=0,D=0,last=0,fpsFrames=0,fpsStamp=0,state='menu',lane=0,laneDraw=0,jump=0,jumpV=0,slide=0,score=0,coins=0,speed=.48,spawn=0,objects=[],road=0,best=0,muted=false,audio=null,musicTimer=null,musicStep=0,stars=[];
+let W=0,H=0,D=0,last=0,fpsFrames=0,fpsStamp=0,state='menu',lane=0,laneDraw=0,jump=0,jumpV=0,slide=0,score=0,coins=0,speed=.48,spawn=0,objects=[],road=0,best=0,muted=false,audio=null,musicTimer=null,musicStep=0,stars=[],powerupSpawn=13,magnetTime=0,doubleTime=0;
 try{best=+(localStorage.getItem('neonRushBest')||0)}catch(e){}
 let resizeTimer=0;function applyResize(){const nw=innerWidth,nh=innerHeight,nd=Math.min(window.devicePixelRatio||1,1.5);if(nw===W&&nh===H&&nd===D)return;W=nw;H=nh;D=nd;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);buffer.width=canvas.width;buffer.height=canvas.height;ctx.setTransform(D,0,0,D,0,0);ctx.imageSmoothingEnabled=true;bgCanvas.width=canvas.width;bgCanvas.height=canvas.height;bgctx.setTransform(D,0,0,D,0,0);bgctx.imageSmoothingEnabled=true;stars=Array.from({length:W<700?6:12},()=>({x:Math.random()*W,y:Math.random()*H*.34,r:Math.random()*1.6+.3}));buildStaticBackground()}
 function resize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(applyResize,180)}
@@ -32,7 +32,7 @@ function tone(freq,dur=.12,type='sine',vol=.04,delay=0){if(!audio||muted)return;
 function musicBeat(){if(state!=='play'||muted||!audio||audio.state!=='running')return;const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,987.77,880,783.99,659.25,587.33];const bass=[130.81,0,130.81,0,146.83,0,146.83,0,110,0,110,0,98,0,110,0];const n=melody[musicStep%melody.length],bn=bass[musicStep%bass.length];tone(n,.13,'square',.045);if(bn)tone(bn,.20,'sawtooth',.055);if(musicStep%4===0)tone(58,.10,'sine',.07);musicStep++}
 function sound(freq=650){audioOn();tone(freq,.11,'sine',.055)}
 function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
-function start(){audioOn();state='play';lane=0;laneDraw=0;jump=0;jumpV=0;slide=0;score=0;coins=0;speed=.48;spawn=.5;objects=[];road=0;$('menu').classList.add('hidden');$('over').classList.add('hidden');$('bottom').textContent='DODGE • COLLECT • SURVIVE';$('score').textContent='0';$('coins').textContent='0';last=performance.now();sound(620)}
+function start(){audioOn();state='play';lane=0;laneDraw=0;jump=0;jumpV=0;slide=0;score=0;coins=0;speed=.48;spawn=.5;objects=[];road=0;powerupSpawn=13+Math.random()*6;magnetTime=0;doubleTime=0;$('powerstatus').textContent='';$('menu').classList.add('hidden');$('over').classList.add('hidden');$('bottom').textContent='DODGE • COLLECT • SURVIVE';$('score').textContent='0';$('coins').textContent='0';last=performance.now();sound(620)}
 function finish(){if(state!=='play')return;state='over';stopMusic();best=Math.max(best,Math.floor(score));try{localStorage.setItem('neonRushBest',best)}catch(e){}$('result').textContent='Score: '+Math.floor(score)+'  •  Coins: '+coins;$('best').textContent='PERSONAL BEST: '+best;$('over').classList.remove('hidden');$('bottom').textContent='TAP PLAY AGAIN TO RUN IT BACK';tone(120,.35,'sawtooth',.06)}
 function action(a){if(state!=='play')return;if(a==='left')lane=Math.max(-1,lane-1);if(a==='right')lane=Math.min(1,lane+1);if(a==='jump'&&jump===0&&slide<=0){jumpV=760;sound(720)}if(a==='slide'&&jump<18) {slide=.72;sound(240)}}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();const map={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowup:'jump',w:'jump',' ':'jump',arrowdown:'slide',s:'slide'};if(map[k]){e.preventDefault();action(map[k])}});
@@ -60,6 +60,7 @@ function drawCoin(o){
 const p=roadPoint(o.z,o.lane),x=p.x,y=p.y-64*p.scale,s=p.scale;ctx.save();ctx.translate(x,y);ctx.scale(s,s);
 ctx.shadowColor='#ffca36';ctx.shadowBlur=0;const g=ctx.createRadialGradient(-4,-5,1,0,0,15);g.addColorStop(0,'#fff9bf');g.addColorStop(.28,'#ffe45d');g.addColorStop(.7,'#ffad16');g.addColorStop(1,'#9b4d08');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,14,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff4a8';ctx.lineWidth=2.5;ctx.stroke();ctx.strokeStyle='#b66a0a';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff5b0';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('N',0,4);ctx.restore()
 }
+function drawPowerup(o,t){const p=roadPoint(o.z,o.lane),x=p.x,y=p.y-65*p.scale,s=p.scale;ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.shadowBlur=0;if(o.power==='magnet'){ctx.lineWidth=8;ctx.lineCap='round';ctx.strokeStyle='#42f5ff';ctx.beginPath();ctx.arc(0,-1,15,Math.PI,0);ctx.lineTo(15,10);ctx.moveTo(-15,-1);ctx.lineTo(-15,10);ctx.stroke();ctx.fillStyle='#ff4bd8';ctx.fillRect(-19,7,9,7);ctx.fillRect(10,7,9,7);ctx.fillStyle='#fff';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText('MAG',0,26)}else{const g=ctx.createRadialGradient(-3,-7,1,0,0,23);g.addColorStop(0,'#fff7a8');g.addColorStop(1,'#ff9c24');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff0a0';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#542b00';ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillText('2×',0,6)}ctx.restore()}
 function drawObstacle(o){
 const p=roadPoint(o.z,o.lane),x=p.x,y=p.y,s=p.scale;ctx.save();ctx.translate(x,y);ctx.scale(s,s);
 if(o.type==='block'){
@@ -83,10 +84,11 @@ ctx.fillStyle='#eab796';ctx.beginPath();ctx.roundRect(-8,-104,16,15,5);ctx.fill(
 ctx.fillStyle='#17152e';ctx.beginPath();ctx.arc(0,-123,18,Math.PI,Math.PI*2);ctx.lineTo(17,-114);ctx.quadraticCurveTo(5,-122,0,-114);ctx.quadraticCurveTo(-10,-107,-17,-114);ctx.closePath();ctx.fill();
 ctx.fillStyle='#17213e';ctx.fillRect(-8,-119,3,2);ctx.fillRect(5,-119,3,2);ctx.restore()
 }
-function update(dt){if(state!=='play')return;score+=dt*12;speed=Math.min(.78,speed+dt*.006);road=(road+dt*speed*1.2)%1;laneDraw+=(lane-laneDraw)*Math.min(1,dt*15);spawn-=dt;if(spawn<=0){spawnPattern();spawn=Math.max(1.05,1.45-(speed-.48)*.35)}
+function update(dt){if(state!=='play')return;score+=dt*12;speed=Math.min(.78,speed+dt*.006);road=(road+dt*speed*1.2)%1;laneDraw+=(lane-laneDraw)*Math.min(1,dt*15);magnetTime=Math.max(0,magnetTime-dt);doubleTime=Math.max(0,doubleTime-dt);powerupSpawn-=dt;if(powerupSpawn<=0){objects.push({lane:Math.floor(Math.random()*3)-1,z:1.12,type:'powerup',power:Math.random()<.5?'magnet':'double',hit:false});powerupSpawn=15+Math.random()*9}spawn-=dt;if(spawn<=0){spawnPattern();spawn=Math.max(1.05,1.45-(speed-.48)*.35)}
 if(jump>0||jumpV>0){jump+=jumpV*dt;jumpV-=1850*dt;if(jump<0){jump=0;jumpV=0}}if(slide>0)slide=Math.max(0,slide-dt);
-for(const o of objects){o.z-=dt*speed;
-if(!o.hit&&o.type==='coin'){
+for(const o of objects){o.z-=dt*speed;if(o.type==='coin'&&magnetTime>0&&o.z<.9&&o.z>-.1){o.lane+=(laneDraw-o.lane)*Math.min(1,dt*3.8);o.z-=dt*.72}
+if(!o.hit&&o.type==='powerup'){const pp=roadPoint(0,laneDraw),px=pp.x,py=H*.905-jump,cp=roadPoint(o.z,o.lane),cx=cp.x,cy=cp.y-65*cp.scale,cr=19*cp.scale,left=px-(slide>0?54:31),right=px+(slide>0?54:31),top=py-(slide>0?58:137),bottom=py+7,nx=Math.max(left,Math.min(cx,right)),ny=Math.max(top,Math.min(cy,bottom)),dx=cx-nx,dy=cy-ny;if(dx*dx+dy*dy<=cr*cr){o.hit=true;o.collected=true;if(o.power==='magnet'){magnetTime=8;tone(880,.16,'triangle',.08)}else{doubleTime=10;tone(1180,.18,'sine',.08)}sound(920)}else if(o.z<-.18)o.hit=true;
+}else if(!o.hit&&o.type==='coin'){
 // Real screen-space circle-vs-player-body collision, using the same projection as drawing.
 const cp=roadPoint(o.z,o.lane), cx=cp.x, cy=cp.y-64*cp.scale, cr=12*cp.scale;
 const pp=roadPoint(0,laneDraw), px=pp.x, py=H*.905-jump;
@@ -94,11 +96,11 @@ const left=px-(slide>0?54:31), right=px+(slide>0?54:31);
 const top=py-(slide>0?58:137), bottom=py+7;
 const nearX=Math.max(left,Math.min(cx,right)), nearY=Math.max(top,Math.min(cy,bottom));
 const dx=cx-nearX,dy=cy-nearY;
-if(dx*dx+dy*dy<=cr*cr){o.hit=true;o.collected=true;coins++;score+=30;$('coins').textContent=coins;tone(1046,.12,'sine',.11);tone(1568,.09,'triangle',.055,.045)}
+if(dx*dx+dy*dy<=cr*cr){o.hit=true;o.collected=true;const gain=doubleTime>0?2:1;coins+=gain;score+=30*gain;$('coins').textContent=coins;tone(1046,.12,'sine',.11);tone(1568,.09,'triangle',.055,.045)}
 else if(o.z<-.18){o.hit=true}
 }else if(!o.hit&&o.type!=='coin'&&o.z<.055&&o.z>-.12){const sameLane=o.lane===lane;if(sameLane){o.hit=true;if((o.type==='block'&&jump<48)||(o.type==='gate'&&slide<=0&&jump<55)){finish();break}}}}
-objects=objects.filter(o=>o.z>-.16&&!o.collected);if(objects.length>28)objects=objects.slice(-28);$('score').textContent=Math.floor(score)}
-function frame(t){fpsFrames++;if(t-fpsStamp>=500){$('fpsmeter').textContent='FPS: '+Math.round(fpsFrames*1000/(t-fpsStamp));fpsFrames=0;fpsStamp=t}const dt=Math.min(Math.max((t-last)/1000,0),.04);last=t;drawBackground(t);if(state==='play')update(dt);for(const o of objects){if(o.type!=='coin')drawObstacle(o)}for(const o of objects){if(o.type==='coin'&&!o.collected)drawCoin(o)}drawPlayer(t);screenCtx.setTransform(1,0,0,1,0,0);screenCtx.drawImage(buffer,0,0);requestAnimationFrame(frame)}
+objects=objects.filter(o=>o.z>-.16&&!o.collected);if(objects.length>36)objects=objects.slice(-36);$('score').textContent=Math.floor(score);const status=[];if(magnetTime>0)status.push('🧲 MAGNET '+Math.ceil(magnetTime)+'s');if(doubleTime>0)status.push('2× COINS '+Math.ceil(doubleTime)+'s');$('powerstatus').textContent=status.join('  •  ')}
+function frame(t){fpsFrames++;if(t-fpsStamp>=500){$('fpsmeter').textContent='FPS: '+Math.round(fpsFrames*1000/(t-fpsStamp));fpsFrames=0;fpsStamp=t}const dt=Math.min(Math.max((t-last)/1000,0),.04);last=t;drawBackground(t);if(state==='play')update(dt);for(const o of objects){if(o.type==='block'||o.type==='gate')drawObstacle(o)}for(const o of objects){if(o.type==='powerup'&&!o.collected)drawPowerup(o,t)}for(const o of objects){if(o.type==='coin'&&!o.collected)drawCoin(o)}drawPlayer(t);screenCtx.setTransform(1,0,0,1,0,0);screenCtx.drawImage(buffer,0,0);requestAnimationFrame(frame)}
 requestAnimationFrame(t=>{last=t;frame(t)});
 })();
 </script>
