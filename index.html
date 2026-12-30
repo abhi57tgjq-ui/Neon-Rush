@@ -136,7 +136,7 @@ function renderShop(){
 }
 function drawAltHero(t){
   const p=roadPoint(0,laneDraw),x=p.x,base=H*.905-jump,run=Math.sin(t*.018),stride=run*7;
-  ctx.save();ctx.translate(x,base);ctx.scale(.8,.8);
+  ctx.save();ctx.translate(x,base);ctx.scale(.8,.8);if(slide>0){ctx.translate(0,20);ctx.scale(1.2,.55)}
   ctx.fillStyle='#02061599';ctx.beginPath();ctx.ellipse(0,5,39,10,0,0,Math.PI*2);ctx.fill();
   const h=selectedHero;
   const grad=(x1,y1,x2,y2,stops)=>{const g=ctx.createLinearGradient(x1,y1,x2,y2);stops.forEach(([p,c])=>g.addColorStop(p,c));return g};
