@@ -70,19 +70,44 @@ ctx.shadowColor='#36eaff';ctx.shadowBlur=0;ctx.strokeStyle='#146b94';ctx.lineWid
 }ctx.restore()
 }
 function drawPlayer(t){
-const p=roadPoint(0,laneDraw),x=p.x,base=H*.905-jump,sliding=slide>0,run=Math.sin(t*.018),stride=run*12;ctx.save();ctx.translate(x,base);ctx.scale(.78,.78);
+const p=roadPoint(0,laneDraw),x=p.x,base=H*.905-jump,sliding=slide>0,run=Math.sin(t*.018),stride=run*12;
+ctx.save();ctx.translate(x,base);ctx.scale(.78,.78);
 ctx.fillStyle='#02061588';ctx.beginPath();ctx.ellipse(0,5,30,9,0,0,Math.PI*2);ctx.fill();
-const cyan=ctx.createLinearGradient(-25,-90,25,-25);cyan.addColorStop(0,'#a6ffff');cyan.addColorStop(.3,'#28b9e9');cyan.addColorStop(1,'#172c72');
-if(sliding){ctx.shadowColor='#31eaff';ctx.shadowBlur=14;ctx.fillStyle=cyan;ctx.strokeStyle='#9bffff';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-37,-43,70,36,13);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#e9b18f';ctx.beginPath();ctx.arc(32,-34,14,0,Math.PI*2);ctx.fill();ctx.fillStyle='#202044';ctx.fillRect(22,-45,18,7);ctx.restore();return}
-ctx.lineCap='round';ctx.strokeStyle='#101b42';ctx.lineWidth=15;ctx.beginPath();ctx.moveTo(-9,-34);ctx.lineTo(-13+stride,-16);ctx.lineTo(-17+stride,0);ctx.moveTo(9,-34);ctx.lineTo(13-stride,-16);ctx.lineTo(17-stride,0);ctx.stroke();
-ctx.strokeStyle='#3289c7';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-9,-34);ctx.lineTo(-13+stride,-16);ctx.moveTo(9,-34);ctx.lineTo(13-stride,-16);ctx.stroke();
-ctx.fillStyle='#ff4bd8';ctx.beginPath();ctx.roundRect(-28+stride,-8,22,9,4);ctx.fill();ctx.beginPath();ctx.roundRect(6-stride,-8,22,9,4);ctx.fill();
-ctx.shadowColor='#2beaff';ctx.shadowBlur=0;ctx.fillStyle=cyan;ctx.strokeStyle='#a5ffff';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-20,-87,40,56,10);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
-ctx.fillStyle='#ff4bd8';ctx.beginPath();ctx.roundRect(-4,-82,8,46,4);ctx.fill();ctx.fillStyle='#8fffff';ctx.fillRect(-14,-78,5,13);ctx.fillRect(9,-78,5,13);
-ctx.strokeStyle='#101b42';ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(-17,-77);ctx.lineTo(-28-run*8,-49);ctx.moveTo(17,-77);ctx.lineTo(28+run*8,-49);ctx.stroke();ctx.strokeStyle='#287bb7';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-17,-77);ctx.lineTo(-28-run*8,-49);ctx.moveTo(17,-77);ctx.lineTo(28+run*8,-49);ctx.stroke();
-ctx.fillStyle='#eab796';ctx.beginPath();ctx.roundRect(-8,-104,16,15,5);ctx.fill();ctx.beginPath();ctx.arc(0,-118,18,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#17152e';ctx.beginPath();ctx.arc(0,-123,18,Math.PI,Math.PI*2);ctx.lineTo(17,-114);ctx.quadraticCurveTo(5,-122,0,-114);ctx.quadraticCurveTo(-10,-107,-17,-114);ctx.closePath();ctx.fill();
-ctx.fillStyle='#17213e';ctx.fillRect(-8,-119,3,2);ctx.fillRect(5,-119,3,2);ctx.restore()
+const red=ctx.createLinearGradient(-22,-125,22,-30);red.addColorStop(0,'#ff7777');red.addColorStop(.45,'#e51d36');red.addColorStop(1,'#8d102c');
+const blue=ctx.createLinearGradient(-22,-80,22,0);blue.addColorStop(0,'#2878ef');blue.addColorStop(1,'#10245f');
+function webLines(pathFn){ctx.save();ctx.strokeStyle='#4b1026';ctx.lineWidth=1.05;ctx.globalAlpha=.85;pathFn();ctx.restore()}
+if(sliding){
+ctx.fillStyle=blue;ctx.strokeStyle='#77baff';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-38,-43,72,36,13);ctx.fill();ctx.stroke();
+ctx.fillStyle=red;ctx.beginPath();ctx.arc(32,-35,15,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(27,-37,5,3, -.35,0,Math.PI*2);ctx.ellipse(37,-37,5,3,.35,0,Math.PI*2);ctx.fill();
+webLines(()=>{for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(-30,-43+i*6);ctx.lineTo(26,-43+i*6);ctx.stroke()}});
+ctx.restore();return
+}
+ctx.lineCap='round';
+// Blue legs with red boots
+ctx.strokeStyle='#10245f';ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(-9,-35);ctx.lineTo(-13+stride,-16);ctx.lineTo(-17+stride,0);ctx.moveTo(9,-35);ctx.lineTo(13-stride,-16);ctx.lineTo(17-stride,0);ctx.stroke();
+ctx.strokeStyle='#2878ef';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-9,-35);ctx.lineTo(-13+stride,-16);ctx.moveTo(9,-35);ctx.lineTo(13-stride,-16);ctx.stroke();
+ctx.fillStyle=red;ctx.beginPath();ctx.roundRect(-29+stride,-9,23,10,4);ctx.roundRect(6-stride,-9,23,10,4);ctx.fill();
+// Torso, blue central suit with red spider chest panel
+ctx.fillStyle=blue;ctx.strokeStyle='#7abaff';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(-20,-88,40,57,11);ctx.fill();ctx.stroke();
+ctx.fillStyle=red;ctx.beginPath();ctx.moveTo(-16,-84);ctx.lineTo(0,-74);ctx.lineTo(16,-84);ctx.lineTo(12,-48);ctx.lineTo(0,-39);ctx.lineTo(-12,-48);ctx.closePath();ctx.fill();
+// Small spider emblem
+ctx.strokeStyle='#160e2a';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(0,-70);ctx.lineTo(0,-55);ctx.moveTo(0,-64);ctx.lineTo(-7,-69);ctx.moveTo(0,-64);ctx.lineTo(7,-69);ctx.moveTo(0,-58);ctx.lineTo(-7,-53);ctx.moveTo(0,-58);ctx.lineTo(7,-53);ctx.stroke();
+ctx.fillStyle='#101b42';ctx.beginPath();ctx.arc(0,-65,3,0,Math.PI*2);ctx.fill();
+// Arms: red upper arms, blue forearms, red gloves
+ctx.strokeStyle=red;ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(-17,-78);ctx.lineTo(-28-run*8,-56);ctx.moveTo(17,-78);ctx.lineTo(28+run*8,-56);ctx.stroke();
+ctx.strokeStyle='#2878ef';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-28-run*8,-56);ctx.lineTo(-32-run*8,-44);ctx.moveTo(28+run*8,-56);ctx.lineTo(32+run*8,-44);ctx.stroke();
+ctx.fillStyle=red;ctx.beginPath();ctx.arc(-32-run*8,-43,6,0,Math.PI*2);ctx.arc(32+run*8,-43,6,0,Math.PI*2);ctx.fill();
+// Masked head
+ctx.fillStyle=red;ctx.strokeStyle='#ff9a9a';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,-115,18,22,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+// White expressive spider lenses
+ctx.fillStyle='#f5ffff';ctx.beginPath();ctx.moveTo(-15,-119);ctx.quadraticCurveTo(-8,-127,-2,-119);ctx.lineTo(-5,-110);ctx.quadraticCurveTo(-12,-109,-15,-119);ctx.moveTo(15,-119);ctx.quadraticCurveTo(8,-127,2,-119);ctx.lineTo(5,-110);ctx.quadraticCurveTo(12,-109,15,-119);ctx.fill();
+ctx.strokeStyle='#19234c';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-15,-119);ctx.quadraticCurveTo(-8,-127,-2,-119);ctx.moveTo(15,-119);ctx.quadraticCurveTo(8,-127,2,-119);ctx.stroke();
+// Fine web pattern on mask
+webLines(()=>{ctx.beginPath();ctx.moveTo(0,-136);ctx.lineTo(0,-94);ctx.moveTo(-17,-115);ctx.lineTo(17,-115);ctx.moveTo(-13,-130);ctx.lineTo(13,-100);ctx.moveTo(13,-130);ctx.lineTo(-13,-100);ctx.stroke();for(let r of [8,14,19]){ctx.beginPath();ctx.ellipse(0,-115,r,r*1.1,0,0,Math.PI*2);ctx.stroke()}});
+// subtle web pattern on chest
+webLines(()=>{for(let yy=-80;yy<=-43;yy+=9){ctx.beginPath();ctx.moveTo(-14,yy);ctx.lineTo(14,yy);ctx.stroke()}ctx.beginPath();ctx.moveTo(0,-84);ctx.lineTo(0,-40);ctx.stroke()});
+ctx.restore()
 }
 function update(dt){if(state!=='play')return;score+=dt*12;speed=Math.min(.78,speed+dt*.006);road=(road+dt*speed*1.2)%1;laneDraw+=(lane-laneDraw)*Math.min(1,dt*15);magnetTime=Math.max(0,magnetTime-dt);doubleTime=Math.max(0,doubleTime-dt);powerupSpawn-=dt;if(powerupSpawn<=0){objects.push({lane:Math.floor(Math.random()*3)-1,z:1.12,type:'powerup',power:Math.random()<.5?'magnet':'double',hit:false});powerupSpawn=15+Math.random()*9}spawn-=dt;if(spawn<=0){spawnPattern();spawn=Math.max(1.05,1.45-(speed-.48)*.35)}
 if(jump>0||jumpV>0){jump+=jumpV*dt;jumpV-=1850*dt;if(jump<0){jump=0;jumpV=0}}if(slide>0)slide=Math.max(0,slide-dt);
