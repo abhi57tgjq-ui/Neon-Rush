@@ -136,7 +136,35 @@ function renderShop(){
 }
 function drawAltHero(t){
   const p=roadPoint(0,laneDraw),x=p.x,base=H*.905-jump,run=Math.sin(t*.018),stride=run*7;
-  ctx.save();ctx.translate(x,base);ctx.scale(.8,.8);if(slide>0){ctx.translate(0,20);ctx.scale(1.2,.55)}
+  ctx.save();ctx.translate(x,base);ctx.scale(.8,.8);
+  if(slide>0){
+    // A real low crouch: bent knees, forward-leaning torso and lowered head.
+    const h=selectedHero;
+    const green=h==='hulk',cap=h==='captain',thor=h==='thor';
+    const suit=green?'#39b82b':cap?'#1765c4':'#8b9bb3';
+    const dark=green?'#54258b':cap?'#a91f35':'#7d2634';
+    ctx.fillStyle='#02061599';ctx.beginPath();ctx.ellipse(0,4,42,9,0,0,Math.PI*2);ctx.fill();
+    // bent legs and boots
+    ctx.lineCap='round';ctx.lineWidth=17;ctx.strokeStyle=green?'#269b25':cap?'#174b9a':'#a8b5c7';
+    ctx.beginPath();ctx.moveTo(-13,-39);ctx.lineTo(-29,-21);ctx.lineTo(-12,-10);ctx.moveTo(13,-39);ctx.lineTo(28,-22);ctx.lineTo(13,-10);ctx.stroke();
+    ctx.lineWidth=9;ctx.strokeStyle=green?'#19192b':cap?'#c72c42':'#4b5364';ctx.beginPath();ctx.moveTo(-18,-10);ctx.lineTo(-4,-10);ctx.moveTo(7,-10);ctx.lineTo(22,-10);ctx.stroke();
+    // compact torso leaning forward
+    ctx.save();ctx.translate(0,-48);ctx.rotate(-.42);ctx.fillStyle=suit;ctx.strokeStyle='#d7f5ff';ctx.lineWidth=2;
+    ctx.beginPath();ctx.roundRect(-22,-22,44,43,12);ctx.fill();ctx.stroke();
+    if(cap){ctx.fillStyle='#fff';ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.fillText('★',0,5);ctx.strokeStyle='#cf263f';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-17,-9);ctx.lineTo(17,-9);ctx.stroke()}
+    if(green){ctx.strokeStyle='#b5ff80';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-12,-7);ctx.lineTo(12,-7);ctx.moveTo(-10,5);ctx.lineTo(10,5);ctx.stroke()}
+    if(thor){ctx.fillStyle='#d9e5f5';ctx.fillRect(-10,-12,20,7);ctx.fillStyle='#b72d43';ctx.beginPath();ctx.moveTo(-18,-16);ctx.lineTo(-30,13);ctx.lineTo(-15,7);ctx.closePath();ctx.fill()}
+    ctx.restore();
+    // arms planted forward in a braced slide
+    ctx.lineCap='round';ctx.lineWidth=13;ctx.strokeStyle=suit;ctx.beginPath();ctx.moveTo(-17,-61);ctx.lineTo(-34,-43);ctx.lineTo(-39,-23);ctx.moveTo(17,-61);ctx.lineTo(34,-43);ctx.lineTo(39,-23);ctx.stroke();
+    ctx.fillStyle=green?'#35b72a':cap?'#d52c43':'#d6ad78';ctx.beginPath();ctx.arc(-39,-21,8,0,Math.PI*2);ctx.arc(39,-21,8,0,Math.PI*2);ctx.fill();
+    // lowered head and hero-specific headgear
+    ctx.fillStyle=green?'#42b82c':cap?'#d9a17b':'#e2b98c';ctx.beginPath();ctx.ellipse(0,-82,17,20,0,0,Math.PI*2);ctx.fill();
+    if(green){ctx.fillStyle='#18291a';ctx.beginPath();ctx.moveTo(-17,-91);ctx.lineTo(-15,-106);ctx.lineTo(-5,-97);ctx.lineTo(2,-108);ctx.lineTo(8,-96);ctx.lineTo(17,-101);ctx.lineTo(16,-87);ctx.closePath();ctx.fill()}
+    if(cap){ctx.fillStyle='#1454a8';ctx.beginPath();ctx.arc(0,-87,19,Math.PI,0);ctx.lineTo(17,-83);ctx.lineTo(-17,-83);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('A',0,-91)}
+    if(thor){ctx.fillStyle='#d9e6f5';ctx.beginPath();ctx.moveTo(-17,-92);ctx.lineTo(-30,-105);ctx.lineTo(-23,-85);ctx.moveTo(17,-92);ctx.lineTo(30,-105);ctx.lineTo(23,-85);ctx.stroke();ctx.fillStyle='#c9a24b';ctx.fillRect(-7,-68,14,3)}
+    ctx.restore();return;
+  }
   ctx.fillStyle='#02061599';ctx.beginPath();ctx.ellipse(0,5,39,10,0,0,Math.PI*2);ctx.fill();
   const h=selectedHero;
   const grad=(x1,y1,x2,y2,stops)=>{const g=ctx.createLinearGradient(x1,y1,x2,y2);stops.forEach(([p,c])=>g.addColorStop(p,c));return g};
