@@ -147,7 +147,8 @@ function drawAltHero(t){
  ctx.restore();
 }
 function drawPlayer(t){if(selectedHero==='spider')drawSpiderPlayer(t);else drawAltHero(t)}
-\nfunction update(dt){if(state!=='play')return;score+=dt*12;speed=Math.min(.78,speed+dt*.006);road=(road+dt*speed*1.2)%1;laneDraw+=(lane-laneDraw)*Math.min(1,dt*15);magnetTime=Math.max(0,magnetTime-dt);doubleTime=Math.max(0,doubleTime-dt);powerupSpawn-=dt;if(powerupSpawn<=0){objects.push({lane:Math.floor(Math.random()*3)-1,z:1.12,type:'powerup',power:Math.random()<.5?'magnet':'double',hit:false});powerupSpawn=15+Math.random()*9}spawn-=dt;if(spawn<=0){spawnPattern();spawn=Math.max(1.05,1.45-(speed-.48)*.35)}
+
+function update(dt){if(state!=='play')return;score+=dt*12;speed=Math.min(.78,speed+dt*.006);road=(road+dt*speed*1.2)%1;laneDraw+=(lane-laneDraw)*Math.min(1,dt*15);magnetTime=Math.max(0,magnetTime-dt);doubleTime=Math.max(0,doubleTime-dt);powerupSpawn-=dt;if(powerupSpawn<=0){objects.push({lane:Math.floor(Math.random()*3)-1,z:1.12,type:'powerup',power:Math.random()<.5?'magnet':'double',hit:false});powerupSpawn=15+Math.random()*9}spawn-=dt;if(spawn<=0){spawnPattern();spawn=Math.max(1.05,1.45-(speed-.48)*.35)}
 if(jump>0||jumpV>0){jump+=jumpV*dt;jumpV-=1850*dt;if(jump<0){jump=0;jumpV=0}}if(slide>0)slide=Math.max(0,slide-dt);
 for(const o of objects){o.z-=dt*speed;if(o.type==='coin'&&magnetTime>0&&o.z<.9&&o.z>-.1){o.lane+=(laneDraw-o.lane)*Math.min(1,dt*3.8);o.z-=dt*.72}
 if(!o.hit&&o.type==='powerup'){const pp=roadPoint(0,laneDraw),px=pp.x,py=H*.905-jump,cp=roadPoint(o.z,o.lane),cx=cp.x,cy=cp.y-65*cp.scale,cr=19*cp.scale,left=px-(slide>0?54:31),right=px+(slide>0?54:31),top=py-(slide>0?58:137),bottom=py+7,nx=Math.max(left,Math.min(cx,right)),ny=Math.max(top,Math.min(cy,bottom)),dx=cx-nx,dy=cy-ny;if(dx*dx+dy*dy<=cr*cr){o.hit=true;o.collected=true;if(o.power==='magnet'){magnetTime=8;tone(880,.16,'triangle',.08)}else{doubleTime=10;tone(1180,.18,'sine',.08)}sound(920)}else if(o.z<-.18)o.hit=true;
