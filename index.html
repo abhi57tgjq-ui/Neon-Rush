@@ -213,29 +213,51 @@ function drawAltHero(t){
     // circular red-white-blue shield with star
     ctx.save();ctx.translate(34,-54);ellipse(0,0,23,23,grad(-20,-20,20,20,[[0,'#ff9aa2'],[.5,'#c51d37'],[1,'#650d22']]),'#f7d8df',2);ellipse(0,0,17,17,'#f4f4fa','#a8c7ef',1.5);ellipse(0,0,11,11,'#cf233e','#fff',1);ellipse(0,0,6,6,'#246fd0','#bce7ff',1);ctx.fillStyle='#fff';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('★',0,4);ctx.restore();
   } else if(h==='doom'){
-    // Doctor Doom: imposing steel mask, riveted green hood and armored cloak.
-    ctx.fillStyle=grad(-38,-103,38,-8,[[0,'#536f59'],[.32,'#244d34'],[.7,'#122d21'],[1,'#07180f']]);
-    ctx.beginPath();ctx.moveTo(-17,-92);ctx.lineTo(-31,-78);ctx.lineTo(-26,-36);ctx.lineTo(-18,-27);ctx.lineTo(18,-27);ctx.lineTo(26,-36);ctx.lineTo(31,-78);ctx.lineTo(17,-92);ctx.closePath();path(ctx.fillStyle,'#b8c5a7',2.5);
-    ctx.fillStyle=grad(-25,-85,25,-35,[[0,'#d7e0d4'],[.3,'#87988d'],[.65,'#53655f'],[1,'#293b38']]);
-    ctx.beginPath();ctx.moveTo(-16,-88);ctx.lineTo(16,-88);ctx.lineTo(21,-43);ctx.lineTo(0,-34);ctx.lineTo(-21,-43);ctx.closePath();path(ctx.fillStyle,'#d0d9ca',2);
-    // segmented steel chest plates and circular clasps
-    ctx.strokeStyle='#263c35';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-17,-72);ctx.lineTo(17,-72);ctx.moveTo(-14,-55);ctx.lineTo(14,-55);ctx.stroke();
-    ellipse(0,-65,5,5,grad(-5,-70,5,-60,[[0,'#fff2b5'],[1,'#9d772e']]),'#e3d49b',1.5);
-    // green cloak shoulders and armored arms
-    ctx.lineCap='round';ctx.lineWidth=17;ctx.strokeStyle=grad(-32,-83,32,-42,[[0,'#527b54'],[.5,'#254b32'],[1,'#102619']]);ctx.beginPath();ctx.moveTo(-22,-82);ctx.lineTo(-31,-48);ctx.moveTo(22,-82);ctx.lineTo(31,-48);ctx.stroke();
-    ctx.fillStyle='#aebbb0';ctx.fillRect(-37,-54,12,12);ctx.fillRect(25,-54,12,12);ctx.strokeStyle='#e1e7d9';ctx.lineWidth=2;ctx.strokeRect(-37,-54,12,12);ctx.strokeRect(25,-54,12,12);
-    // dark steel greaves and boots
-    ctx.lineCap='round';ctx.lineWidth=17;ctx.strokeStyle=grad(-15,-42,15,-8,[[0,'#b8c5b9'],[.5,'#65766f'],[1,'#253731']]);ctx.beginPath();ctx.moveTo(-10,-39);ctx.lineTo(-13+stride,-12);ctx.moveTo(10,-39);ctx.lineTo(13-stride,-12);ctx.stroke();
-    ctx.fillStyle='#183324';ctx.beginPath();ctx.roundRect(-25+stride,-13,23,11,4);ctx.roundRect(2-stride,-13,23,11,4);ctx.fill();ctx.strokeStyle='#b5c4ae';ctx.lineWidth=2;ctx.stroke();
-    // hood framing the iconic riveted metal face
-    ctx.fillStyle=grad(-22,-157,22,-105,[[0,'#638565'],[.45,'#285236'],[1,'#10291b']]);ctx.beginPath();ctx.moveTo(-20,-132);ctx.quadraticCurveTo(-26,-157,0,-160);ctx.quadraticCurveTo(26,-157,20,-132);ctx.lineTo(16,-113);ctx.lineTo(-16,-113);ctx.closePath();path(ctx.fillStyle,'#91a78d',2.5);
-    ctx.fillStyle=grad(-16,-148,16,-108,[[0,'#eef1df'],[.3,'#aebbb0'],[.7,'#64736d'],[1,'#35443f']]);ctx.beginPath();ctx.moveTo(-14,-140);ctx.lineTo(14,-140);ctx.lineTo(16,-122);ctx.lineTo(10,-108);ctx.lineTo(0,-103);ctx.lineTo(-10,-108);ctx.lineTo(-16,-122);ctx.closePath();path(ctx.fillStyle,'#e1e7d9',2);
-    ctx.fillStyle='#17251f';ctx.beginPath();ctx.moveTo(-12,-130);ctx.lineTo(-3,-128);ctx.lineTo(-5,-124);ctx.lineTo(-13,-125);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(12,-130);ctx.lineTo(3,-128);ctx.lineTo(5,-124);ctx.lineTo(13,-125);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='#34463f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-124);ctx.lineTo(0,-113);ctx.moveTo(-7,-111);ctx.lineTo(7,-111);ctx.stroke();
-    for(let y=-137;y<=-116;y+=7){ctx.fillStyle='#596a62';ctx.beginPath();ctx.arc(-15,y,1.5,0,Math.PI*2);ctx.arc(15,y,1.5,0,Math.PI*2);ctx.fill()}
-    // riveted mask mouth grille and glowing green eye slits
-    ctx.strokeStyle='#263731';ctx.lineWidth=1.5;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-6+i*4,-112);ctx.lineTo(-5+i*4,-107);ctx.stroke()}
-    ctx.fillStyle='#baff8b';ctx.shadowColor='#83ff9a';ctx.shadowBlur=8;ctx.fillRect(-12,-131,8,2.5);ctx.fillRect(4,-131,8,2.5);ctx.shadowBlur=0;
+    // Doctor Doom — layered gunmetal armor, deep hood, heavy green cloak.
+    // Back cloak and split lower panels
+    ctx.fillStyle=grad(-43,-112,43,-8,[[0,'#66845b'],[.22,'#294d31'],[.62,'#142d20'],[1,'#07150f']]);
+    ctx.beginPath();ctx.moveTo(-17,-96);ctx.quadraticCurveTo(-42,-103,-43,-75);ctx.lineTo(-37,-27);ctx.lineTo(-24,-18);ctx.lineTo(-12,-29);ctx.lineTo(0,-17);ctx.lineTo(12,-29);ctx.lineTo(25,-18);ctx.lineTo(38,-29);ctx.lineTo(43,-76);ctx.quadraticCurveTo(40,-102,17,-96);ctx.closePath();path(ctx.fillStyle,'#9caf8c',2.5);
+    // Cloak folds catch the light
+    ctx.strokeStyle='#8ca77d';ctx.globalAlpha=.7;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-30,-88);ctx.quadraticCurveTo(-20,-58,-26,-27);ctx.moveTo(30,-88);ctx.quadraticCurveTo(20,-58,26,-27);ctx.moveTo(-17,-91);ctx.lineTo(-10,-34);ctx.moveTo(17,-91);ctx.lineTo(10,-34);ctx.stroke();ctx.globalAlpha=1;
+    // Heavy armored legs, articulated knee plates and boots
+    ctx.lineCap='round';ctx.lineWidth=18;ctx.strokeStyle=grad(-16,-43,16,-7,[[0,'#e0e5dc'],[.22,'#89968f'],[.58,'#53615c'],[1,'#202e2b']]);ctx.beginPath();ctx.moveTo(-10,-43);ctx.lineTo(-14+stride,-12);ctx.moveTo(10,-43);ctx.lineTo(14-stride,-12);ctx.stroke();
+    ctx.fillStyle=grad(-24,-25,24,-5,[[0,'#65766d'],[.5,'#293a34'],[1,'#101d19]]);ctx.beginPath();ctx.roundRect(-26+stride,-17,25,15,4);ctx.roundRect(1-stride,-17,25,15,4);path(ctx.fillStyle,'#b3c0b4',1.5);
+    ctx.fillStyle='#b9c6ba';ctx.fillRect(-22+stride,-17,17,3);ctx.fillRect(5-stride,-17,17,3);
+    // Massive shoulder armor and forearms
+    ctx.fillStyle=grad(-39,-101,39,-64,[[0,'#d5ddd2'],[.2,'#788981'],[.55,'#3c5147'],[1,'#182a21']]);
+    ctx.beginPath();ctx.moveTo(-18,-94);ctx.lineTo(-38,-91);ctx.lineTo(-43,-77);ctx.lineTo(-31,-64);ctx.lineTo(-16,-72);ctx.closePath();path(ctx.fillStyle,'#c2d0c0',2);
+    ctx.beginPath();ctx.moveTo(18,-94);ctx.lineTo(38,-91);ctx.lineTo(43,-77);ctx.lineTo(31,-64);ctx.lineTo(16,-72);ctx.closePath();path(ctx.fillStyle,'#c2d0c0',2);
+    ctx.lineCap='round';ctx.lineWidth=16;ctx.strokeStyle=grad(-34,-83,34,-39,[[0,'#aebbb1'],[.3,'#64756d'],[.7,'#35483f'],[1,'#17251f']]);ctx.beginPath();ctx.moveTo(-29,-79);ctx.lineTo(-34,-48);ctx.moveTo(29,-79);ctx.lineTo(34,-48);ctx.stroke();
+    // Forearm vambraces and metal knuckles
+    ctx.fillStyle=grad(-42,-57,42,-40,[[0,'#e1e8df'],[.45,'#77877f'],[1,'#263832]]);ctx.beginPath();ctx.roundRect(-42,-55,17,13,3);ctx.roundRect(25,-55,17,13,3);path(ctx.fillStyle,'#d7e1d5',1.5);
+    ctx.fillStyle='#25382e';ctx.fillRect(-39,-52,11,2);ctx.fillRect(28,-52,11,2);
+    // Sculpted breastplate with overlapping steel panels
+    ctx.fillStyle=grad(-27,-100,27,-31,[[0,'#f1f4e9'],[.16,'#b8c4bb'],[.38,'#7d8b83'],[.68,'#46564f'],[1,'#202e29]]);
+    ctx.beginPath();ctx.moveTo(-17,-96);ctx.quadraticCurveTo(-29,-94,-26,-72);ctx.lineTo(-19,-39);ctx.quadraticCurveTo(0,-31,19,-39);ctx.lineTo(26,-72);ctx.quadraticCurveTo(29,-94,17,-96);ctx.quadraticCurveTo(0,-86,-17,-96);ctx.closePath();path(ctx.fillStyle,'#dbe3d9',2.5);
+    // Central raised breastplate, ribs and gold clasps
+    ctx.fillStyle=grad(-17,-87,17,-40,[[0,'#e5e9df'],[.35,'#9eaaa1'],[.7,'#596960'],[1,'#293a33']]);ctx.beginPath();ctx.moveTo(-14,-85);ctx.lineTo(14,-85);ctx.lineTo(17,-48);ctx.lineTo(0,-39);ctx.lineTo(-17,-48);ctx.closePath();path(ctx.fillStyle,'#f0f2e8',1.5);
+    ctx.strokeStyle='#33463d';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-20,-75);ctx.lineTo(20,-75);ctx.moveTo(-17,-59);ctx.lineTo(17,-59);ctx.moveTo(-12,-46);ctx.lineTo(12,-46);ctx.stroke();
+    ellipse(0,-68,6,7,grad(-6,-75,6,-61,[[0,'#fff3bd'],[.35,'#c6a04d'],[1,'#64451d']]),'#f4dda0',1.5);
+    // Riveted belt and circular center buckle
+    ctx.fillStyle=grad(-22,-37,22,-25,[[0,'#aab8ad'],[.5,'#52635a'],[1,'#1d2b25]]);ctx.fillRect(-22,-36,44,9);ctx.strokeStyle='#d6dfd4';ctx.lineWidth=1.5;ctx.strokeRect(-22,-36,44,9);ellipse(0,-31,6,6,grad(-6,-37,6,-25,[[0,'#fff1b5'],[1,'#8e692b']]),'#e8d69d',1.5);
+    // Deep hood: broad pointed cowl with a dark inner rim
+    ctx.fillStyle=grad(-27,-164,27,-104,[[0,'#789675'],[.2,'#456d48'],[.58,'#23452e'],[1,'#0b2115']]);
+    ctx.beginPath();ctx.moveTo(-18,-130);ctx.quadraticCurveTo(-33,-155,-18,-163);ctx.quadraticCurveTo(0,-177,18,-163);ctx.quadraticCurveTo(33,-155,18,-130);ctx.lineTo(22,-108);ctx.lineTo(0,-99);ctx.lineTo(-22,-108);ctx.closePath();path(ctx.fillStyle,'#a4b99b',2.5);
+    ctx.strokeStyle='#172e20';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-19,-132);ctx.quadraticCurveTo(0,-153,19,-132);ctx.stroke();
+    // Metallic face: broad cheek plates, angular jaw and forehead ridge
+    ctx.fillStyle=grad(-18,-151,18,-101,[[0,'#fbfff1'],[.18,'#cbd4ca'],[.42,'#8d9b92'],[.7,'#53635d'],[1,'#263832']]);
+    ctx.beginPath();ctx.moveTo(-14,-143);ctx.lineTo(14,-143);ctx.lineTo(18,-126);ctx.lineTo(14,-110);ctx.lineTo(0,-101);ctx.lineTo(-14,-110);ctx.lineTo(-18,-126);ctx.closePath();path(ctx.fillStyle,'#eef2e7',2);
+    // Brow ridge and eye sockets
+    ctx.fillStyle='#26372f';ctx.beginPath();ctx.moveTo(-15,-132);ctx.lineTo(-2,-135);ctx.lineTo(-4,-129);ctx.lineTo(-15,-127);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(15,-132);ctx.lineTo(2,-135);ctx.lineTo(4,-129);ctx.lineTo(15,-127);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#baff91';ctx.shadowColor='#8bff9b';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(-13,-130);ctx.lineTo(-4,-131);ctx.lineTo(-5,-127);ctx.lineTo(-13,-126);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(13,-130);ctx.lineTo(4,-131);ctx.lineTo(5,-127);ctx.lineTo(13,-126);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+    // Nose bridge, riveted cheek panels and vented mouth grille
+    ctx.fillStyle=grad(-4,-127,4,-110,[[0,'#f1f4e9'],[.5,'#839188'],[1,'#35443e']]);ctx.beginPath();ctx.moveTo(-3,-127);ctx.lineTo(3,-127);ctx.lineTo(5,-115);ctx.lineTo(0,-112);ctx.lineTo(-5,-115);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#34453d';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-8,-112);ctx.lineTo(8,-112);ctx.moveTo(-7,-108);ctx.lineTo(7,-108);ctx.moveTo(-5,-104);ctx.lineTo(5,-104);ctx.stroke();
+    for(let y=-138;y<=-115;y+=6){ctx.fillStyle='#34483e';ctx.beginPath();ctx.arc(-15,y,1.5,0,Math.PI*2);ctx.arc(15,y,1.5,0,Math.PI*2);ctx.fill()}
+    // Hood seams and polished metal edge highlights
+    ctx.strokeStyle='#c3d0bd';ctx.globalAlpha=.65;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-14,-143);ctx.lineTo(-18,-130);ctx.moveTo(14,-143);ctx.lineTo(18,-130);ctx.moveTo(-10,-109);ctx.lineTo(0,-103);ctx.lineTo(10,-109);ctx.stroke();ctx.globalAlpha=1;
+    // Gold rivets on shoulders and chest
+    for(const q of [[-34,-82],[34,-82],[-18,-69],[18,-69],[-17,-48],[17,-48]]){ellipse(q[0],q[1],2.1,2.1,'#e5d49a','#fff0bd',.7)}
   } else if(h==='ironman'){
     // Red-and-gold powered armor and glowing arc reactor
     ctx.fillStyle=grad(-35,-100,35,-8,[[0,'#f05a45'],[.35,'#b92320'],[1,'#4d1019']]);ctx.beginPath();ctx.moveTo(-17,-91);ctx.quadraticCurveTo(-32,-95,-27,-70);ctx.lineTo(-20,-39);ctx.quadraticCurveTo(0,-32,20,-39);ctx.lineTo(27,-70);ctx.quadraticCurveTo(32,-95,17,-91);ctx.closePath();path(ctx.fillStyle,'#f4c65b',2.5);
