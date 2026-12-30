@@ -118,7 +118,7 @@ function renderShop(){
   const balance=Math.max(0,Math.floor(Number(totalCoins)||0));
   totalCoins=balance;
   $('bankCoins').textContent=balance.toLocaleString();
-  const heroes=[['spider','Spider-Man',0,'Your starter hero'],['hulk','Hulk',250,'Giant strength • 250 coins'],['captain','Captain America',500,'Vibranium shield • 500 coins'],['thor','Thor',1000,'God of Thunder • 1,000 coins'],['ironman','Iron Man',5000,'Powered armor • 5,000 coins']];
+  const heroes=[['spider','Spider-Man',0,'Your starter hero'],['hulk','Hulk',250,'Giant strength • 250 coins'],['captain','Captain America',500,'Vibranium shield • 500 coins'],['thor','Thor',1000,'God of Thunder • 1,000 coins'],['ironman','Iron Man',5000,'Powered armor • 5,000 coins'],['doom','Dr. Doom',10000,'Mystic armor • 10,000 coins']];
   $('heroCards').innerHTML=heroes.map(([id,name,cost,desc])=>{const own=unlockedHeroes.includes(id),active=selectedHero===id;return '<div style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid '+(active?'#ffe66d':'#4beaff55')+';border-radius:14px;background:#101a35"><div style="flex:1"><b style="font-size:16px">'+name+'</b><div style="font-size:11px;color:#a9bddc;margin-top:4px">'+desc+'</div></div><button data-hero="'+id+'" data-cost="'+cost+'" style="border:0;border-radius:10px;padding:10px 12px;font-weight:900;min-width:92px;touch-action:manipulation;background:'+(active?'#53e8a5':own?'#49d9ff':'#ffbd4a')+';color:#071022">'+(active?'EQUIPPED':own?'SELECT':('BUY '+cost))+'</button></div>'}).join('');
   $('heroCards').querySelectorAll('button[data-hero]').forEach(b=>b.onclick=e=>{
     e.preventDefault();e.stopPropagation();
@@ -140,14 +140,14 @@ function drawAltHero(t){
   if(slide>0){
     // A real low crouch: bent knees, forward-leaning torso and lowered head.
     const h=selectedHero;
-    const green=h==='hulk',cap=h==='captain',thor=h==='thor',iron=h==='ironman';
-    const suit=green?'#39b82b':cap?'#1765c4':iron?'#b92b24':'#8b9bb3';
+    const green=h==='hulk',cap=h==='captain',thor=h==='thor',iron=h==='ironman',doom=h==='doom';
+    const suit=green?'#39b82b':cap?'#1765c4':iron?'#b92b24':doom?'#647d68':'#8b9bb3';
     const dark=green?'#54258b':cap?'#a91f35':'#7d2634';
     ctx.fillStyle='#02061599';ctx.beginPath();ctx.ellipse(0,4,42,9,0,0,Math.PI*2);ctx.fill();
     // bent legs and boots
-    ctx.lineCap='round';ctx.lineWidth=17;ctx.strokeStyle=green?'#269b25':cap?'#174b9a':iron?'#a92a24':'#a8b5c7';
+    ctx.lineCap='round';ctx.lineWidth=17;ctx.strokeStyle=green?'#269b25':cap?'#174b9a':iron?'#a92a24':doom?'#435d4a':'#a8b5c7';
     ctx.beginPath();ctx.moveTo(-13,-39);ctx.lineTo(-29,-21);ctx.lineTo(-12,-10);ctx.moveTo(13,-39);ctx.lineTo(28,-22);ctx.lineTo(13,-10);ctx.stroke();
-    ctx.lineWidth=9;ctx.strokeStyle=green?'#19192b':cap?'#c72c42':iron?'#d7a84a':'#4b5364';ctx.beginPath();ctx.moveTo(-18,-10);ctx.lineTo(-4,-10);ctx.moveTo(7,-10);ctx.lineTo(22,-10);ctx.stroke();
+    ctx.lineWidth=9;ctx.strokeStyle=green?'#19192b':cap?'#c72c42':iron?'#d7a84a':doom?'#b8a36a':'#4b5364';ctx.beginPath();ctx.moveTo(-18,-10);ctx.lineTo(-4,-10);ctx.moveTo(7,-10);ctx.lineTo(22,-10);ctx.stroke();
     // compact torso leaning forward
     ctx.save();ctx.translate(0,-48);ctx.rotate(-.42);ctx.fillStyle=suit;ctx.strokeStyle='#d7f5ff';ctx.lineWidth=2;
     ctx.beginPath();ctx.roundRect(-22,-22,44,43,12);ctx.fill();ctx.stroke();
@@ -157,12 +157,13 @@ function drawAltHero(t){
     ctx.restore();
     // arms planted forward in a braced slide
     ctx.lineCap='round';ctx.lineWidth=13;ctx.strokeStyle=suit;ctx.beginPath();ctx.moveTo(-17,-61);ctx.lineTo(-34,-43);ctx.lineTo(-39,-23);ctx.moveTo(17,-61);ctx.lineTo(34,-43);ctx.lineTo(39,-23);ctx.stroke();
-    ctx.fillStyle=green?'#35b72a':cap?'#d52c43':'#d6ad78';ctx.beginPath();ctx.arc(-39,-21,8,0,Math.PI*2);ctx.arc(39,-21,8,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=green?'#35b72a':cap?'#d52c43':doom?'#9ca99b':'#d6ad78';ctx.beginPath();ctx.arc(-39,-21,8,0,Math.PI*2);ctx.arc(39,-21,8,0,Math.PI*2);ctx.fill();
     // lowered head and hero-specific headgear
-    ctx.fillStyle=green?'#42b82c':cap?'#d9a17b':'#e2b98c';ctx.beginPath();ctx.ellipse(0,-82,17,20,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=green?'#42b82c':cap?'#d9a17b':doom?'#9ba99e':'#e2b98c';ctx.beginPath();ctx.ellipse(0,-82,17,20,0,0,Math.PI*2);ctx.fill();
     if(green){ctx.fillStyle='#18291a';ctx.beginPath();ctx.moveTo(-17,-91);ctx.lineTo(-15,-106);ctx.lineTo(-5,-97);ctx.lineTo(2,-108);ctx.lineTo(8,-96);ctx.lineTo(17,-101);ctx.lineTo(16,-87);ctx.closePath();ctx.fill()}
     if(cap){ctx.fillStyle='#1454a8';ctx.beginPath();ctx.arc(0,-87,19,Math.PI,0);ctx.lineTo(17,-83);ctx.lineTo(-17,-83);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('A',0,-91)}
     if(thor){ctx.fillStyle='#d9e6f5';ctx.beginPath();ctx.moveTo(-17,-92);ctx.lineTo(-30,-105);ctx.lineTo(-23,-85);ctx.moveTo(17,-92);ctx.lineTo(30,-105);ctx.lineTo(23,-85);ctx.stroke();ctx.fillStyle='#c9a24b';ctx.fillRect(-7,-68,14,3)}
+    if(doom){ctx.fillStyle='#24452f';ctx.beginPath();ctx.moveTo(-18,-90);ctx.lineTo(-25,-113);ctx.lineTo(-13,-106);ctx.lineTo(0,-119);ctx.lineTo(13,-106);ctx.lineTo(25,-113);ctx.lineTo(18,-90);ctx.closePath();ctx.fill();ctx.fillStyle='#c4a75e';ctx.fillRect(-13,-88,26,4)}
     ctx.restore();return;
   }
   ctx.fillStyle='#02061599';ctx.beginPath();ctx.ellipse(0,5,39,10,0,0,Math.PI*2);ctx.fill();
@@ -211,6 +212,30 @@ function drawAltHero(t){
     ctx.fillStyle='#17223c';ctx.fillRect(-8,-111,5,2);ctx.fillRect(3,-111,5,2);
     // circular red-white-blue shield with star
     ctx.save();ctx.translate(34,-54);ellipse(0,0,23,23,grad(-20,-20,20,20,[[0,'#ff9aa2'],[.5,'#c51d37'],[1,'#650d22']]),'#f7d8df',2);ellipse(0,0,17,17,'#f4f4fa','#a8c7ef',1.5);ellipse(0,0,11,11,'#cf233e','#fff',1);ellipse(0,0,6,6,'#246fd0','#bce7ff',1);ctx.fillStyle='#fff';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('★',0,4);ctx.restore();
+  } else if(h==='doom'){
+    // Doctor Doom: imposing steel mask, riveted green hood and armored cloak.
+    ctx.fillStyle=grad(-38,-103,38,-8,[[0,'#536f59'],[.32,'#244d34'],[.7,'#122d21'],[1,'#07180f']]);
+    ctx.beginPath();ctx.moveTo(-17,-92);ctx.lineTo(-31,-78);ctx.lineTo(-26,-36);ctx.lineTo(-18,-27);ctx.lineTo(18,-27);ctx.lineTo(26,-36);ctx.lineTo(31,-78);ctx.lineTo(17,-92);ctx.closePath();path(ctx.fillStyle,'#b8c5a7',2.5);
+    ctx.fillStyle=grad(-25,-85,25,-35,[[0,'#d7e0d4'],[.3,'#87988d'],[.65,'#53655f'],[1,'#293b38']]);
+    ctx.beginPath();ctx.moveTo(-16,-88);ctx.lineTo(16,-88);ctx.lineTo(21,-43);ctx.lineTo(0,-34);ctx.lineTo(-21,-43);ctx.closePath();path(ctx.fillStyle,'#d0d9ca',2);
+    // segmented steel chest plates and circular clasps
+    ctx.strokeStyle='#263c35';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-17,-72);ctx.lineTo(17,-72);ctx.moveTo(-14,-55);ctx.lineTo(14,-55);ctx.stroke();
+    ellipse(0,-65,5,5,grad(-5,-70,5,-60,[[0,'#fff2b5'],[1,'#9d772e']]),'#e3d49b',1.5);
+    // green cloak shoulders and armored arms
+    ctx.lineCap='round';ctx.lineWidth=17;ctx.strokeStyle=grad(-32,-83,32,-42,[[0,'#527b54'],[.5,'#254b32'],[1,'#102619']]);ctx.beginPath();ctx.moveTo(-22,-82);ctx.lineTo(-31,-48);ctx.moveTo(22,-82);ctx.lineTo(31,-48);ctx.stroke();
+    ctx.fillStyle='#aebbb0';ctx.fillRect(-37,-54,12,12);ctx.fillRect(25,-54,12,12);ctx.strokeStyle='#e1e7d9';ctx.lineWidth=2;ctx.strokeRect(-37,-54,12,12);ctx.strokeRect(25,-54,12,12);
+    // dark steel greaves and boots
+    ctx.lineCap='round';ctx.lineWidth=17;ctx.strokeStyle=grad(-15,-42,15,-8,[[0,'#b8c5b9'],[.5,'#65766f'],[1,'#253731']]);ctx.beginPath();ctx.moveTo(-10,-39);ctx.lineTo(-13+stride,-12);ctx.moveTo(10,-39);ctx.lineTo(13-stride,-12);ctx.stroke();
+    ctx.fillStyle='#183324';ctx.beginPath();ctx.roundRect(-25+stride,-13,23,11,4);ctx.roundRect(2-stride,-13,23,11,4);ctx.fill();ctx.strokeStyle='#b5c4ae';ctx.lineWidth=2;ctx.stroke();
+    // hood framing the iconic riveted metal face
+    ctx.fillStyle=grad(-22,-157,22,-105,[[0,'#638565'],[.45,'#285236'],[1,'#10291b']]);ctx.beginPath();ctx.moveTo(-20,-132);ctx.quadraticCurveTo(-26,-157,0,-160);ctx.quadraticCurveTo(26,-157,20,-132);ctx.lineTo(16,-113);ctx.lineTo(-16,-113);ctx.closePath();path(ctx.fillStyle,'#91a78d',2.5);
+    ctx.fillStyle=grad(-16,-148,16,-108,[[0,'#eef1df'],[.3,'#aebbb0'],[.7,'#64736d'],[1,'#35443f']]);ctx.beginPath();ctx.moveTo(-14,-140);ctx.lineTo(14,-140);ctx.lineTo(16,-122);ctx.lineTo(10,-108);ctx.lineTo(0,-103);ctx.lineTo(-10,-108);ctx.lineTo(-16,-122);ctx.closePath();path(ctx.fillStyle,'#e1e7d9',2);
+    ctx.fillStyle='#17251f';ctx.beginPath();ctx.moveTo(-12,-130);ctx.lineTo(-3,-128);ctx.lineTo(-5,-124);ctx.lineTo(-13,-125);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(12,-130);ctx.lineTo(3,-128);ctx.lineTo(5,-124);ctx.lineTo(13,-125);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#34463f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-124);ctx.lineTo(0,-113);ctx.moveTo(-7,-111);ctx.lineTo(7,-111);ctx.stroke();
+    for(let y=-137;y<=-116;y+=7){ctx.fillStyle='#596a62';ctx.beginPath();ctx.arc(-15,y,1.5,0,Math.PI*2);ctx.arc(15,y,1.5,0,Math.PI*2);ctx.fill()}
+    // riveted mask mouth grille and glowing green eye slits
+    ctx.strokeStyle='#263731';ctx.lineWidth=1.5;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-6+i*4,-112);ctx.lineTo(-5+i*4,-107);ctx.stroke()}
+    ctx.fillStyle='#baff8b';ctx.shadowColor='#83ff9a';ctx.shadowBlur=8;ctx.fillRect(-12,-131,8,2.5);ctx.fillRect(4,-131,8,2.5);ctx.shadowBlur=0;
   } else if(h==='ironman'){
     // Red-and-gold powered armor and glowing arc reactor
     ctx.fillStyle=grad(-35,-100,35,-8,[[0,'#f05a45'],[.35,'#b92320'],[1,'#4d1019']]);ctx.beginPath();ctx.moveTo(-17,-91);ctx.quadraticCurveTo(-32,-95,-27,-70);ctx.lineTo(-20,-39);ctx.quadraticCurveTo(0,-32,20,-39);ctx.lineTo(27,-70);ctx.quadraticCurveTo(32,-95,17,-91);ctx.closePath();path(ctx.fillStyle,'#f4c65b',2.5);
