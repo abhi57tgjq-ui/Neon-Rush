@@ -19,12 +19,12 @@
 </div>
 <script>
 (()=>{'use strict';
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
+const canvas=document.getElementById('game'),screenCtx=canvas.getContext('2d',{alpha:false}),buffer=document.createElement('canvas'),ctx=buffer.getContext('2d',{alpha:false});
 const bgCanvas=document.createElement('canvas'),bgctx=bgCanvas.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
 let W=innerWidth,H=innerHeight,D=1,last=0,fpsFrames=0,fpsStamp=0,state='menu',lane=0,laneDraw=0,jump=0,jumpV=0,slide=0,score=0,coins=0,speed=.48,spawn=0,objects=[],road=0,best=0,muted=false,audio=null,musicTimer=null,musicStep=0,stars=[];
 try{best=+(localStorage.getItem('neonRushBest')||0)}catch(e){}
-let resizeTimer=0;function applyResize(){const nw=innerWidth,nh=innerHeight,nd=Math.min(devicePixelRatio||1,1.25);if(nw===W&&nh===H&&nd===D)return;W=nw;H=nh;D=nd;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);ctx.imageSmoothingEnabled=true;bgCanvas.width=canvas.width;bgCanvas.height=canvas.height;bgctx.setTransform(D,0,0,D,0,0);bgctx.imageSmoothingEnabled=true;stars=Array.from({length:W<700?6:12},()=>({x:Math.random()*W,y:Math.random()*H*.34,r:Math.random()*1.6+.3}));buildStaticBackground()}
+let resizeTimer=0;function applyResize(){const nw=innerWidth,nh=innerHeight,nd=Math.min(devicePixelRatio||1,1.25);if(nw===W&&nh===H&&nd===D)return;W=nw;H=nh;D=nd;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);buffer.width=canvas.width;buffer.height=canvas.height;ctx.setTransform(D,0,0,D,0,0);ctx.imageSmoothingEnabled=true;bgCanvas.width=canvas.width;bgCanvas.height=canvas.height;bgctx.setTransform(D,0,0,D,0,0);bgctx.imageSmoothingEnabled=true;stars=Array.from({length:W<700?6:12},()=>({x:Math.random()*W,y:Math.random()*H*.34,r:Math.random()*1.6+.3}));buildStaticBackground()}
 function resize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(applyResize,180)}
 addEventListener('resize',resize);applyResize();
 function audioOn(){if(muted)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')audio.resume();/* background music disabled to reduce mobile audio workload */}catch(e){}}
@@ -98,7 +98,7 @@ if(dx*dx+dy*dy<=cr*cr){o.hit=true;o.collected=true;coins++;score+=30;$('coins').
 else if(o.z<-.18){o.hit=true}
 }else if(!o.hit&&o.type!=='coin'&&o.z<.055&&o.z>-.12){const sameLane=o.lane===lane;if(sameLane){o.hit=true;if((o.type==='block'&&jump<48)||(o.type==='gate'&&slide<=0&&jump<55)){finish();break}}}}
 objects=objects.filter(o=>o.z>-.16&&!o.collected);if(objects.length>28)objects=objects.slice(-28);$('score').textContent=Math.floor(score)}
-function frame(t){fpsFrames++;if(t-fpsStamp>=500){$('fpsmeter').textContent='FPS: '+Math.round(fpsFrames*1000/(t-fpsStamp));fpsFrames=0;fpsStamp=t}const dt=Math.min(Math.max((t-last)/1000,0),.04);last=t;drawBackground(t);if(state==='play')update(dt);for(const o of objects){if(o.type!=='coin')drawObstacle(o)}for(const o of objects){if(o.type==='coin'&&!o.collected)drawCoin(o)}drawPlayer(t);requestAnimationFrame(frame)}
+function frame(t){fpsFrames++;if(t-fpsStamp>=500){$('fpsmeter').textContent='FPS: '+Math.round(fpsFrames*1000/(t-fpsStamp));fpsFrames=0;fpsStamp=t}const dt=Math.min(Math.max((t-last)/1000,0),.04);last=t;drawBackground(t);if(state==='play')update(dt);for(const o of objects){if(o.type!=='coin')drawObstacle(o)}for(const o of objects){if(o.type==='coin'&&!o.collected)drawCoin(o)}drawPlayer(t);screenCtx.setTransform(1,0,0,1,0,0);screenCtx.drawImage(buffer,0,0);requestAnimationFrame(frame)}
 requestAnimationFrame(t=>{last=t;frame(t)});
 })();
 </script>
