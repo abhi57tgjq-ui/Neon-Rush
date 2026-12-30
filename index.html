@@ -20,10 +20,11 @@
 <script>
 (()=>{'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
+const bgCanvas=document.createElement('canvas'),bgctx=bgCanvas.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
 let W=innerWidth,H=innerHeight,D=1,last=0,fpsFrames=0,fpsStamp=0,state='menu',lane=0,laneDraw=0,jump=0,jumpV=0,slide=0,score=0,coins=0,speed=.48,spawn=0,objects=[],road=0,best=0,muted=false,audio=null,musicTimer=null,musicStep=0,stars=[];
 try{best=+(localStorage.getItem('neonRushBest')||0)}catch(e){}
-let resizeTimer=0;function applyResize(){const nw=innerWidth,nh=innerHeight,nd=devicePixelRatio||1;if(nw===W&&nh===H&&nd===D)return;W=nw;H=nh;D=nd;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);ctx.imageSmoothingEnabled=true;stars=Array.from({length:W<700?6:12},()=>({x:Math.random()*W,y:Math.random()*H*.34,r:Math.random()*1.6+.3}))}
+let resizeTimer=0;function applyResize(){const nw=innerWidth,nh=innerHeight,nd=Math.min(devicePixelRatio||1,1.25);if(nw===W&&nh===H&&nd===D)return;W=nw;H=nh;D=nd;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);ctx.imageSmoothingEnabled=true;bgCanvas.width=canvas.width;bgCanvas.height=canvas.height;bgctx.setTransform(D,0,0,D,0,0);bgctx.imageSmoothingEnabled=true;stars=Array.from({length:W<700?6:12},()=>({x:Math.random()*W,y:Math.random()*H*.34,r:Math.random()*1.6+.3}));buildStaticBackground()}
 function resize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(applyResize,180)}
 addEventListener('resize',resize);applyResize();
 function audioOn(){if(muted)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')audio.resume();/* background music disabled to reduce mobile audio workload */}catch(e){}}
@@ -39,17 +40,20 @@ let sx=0,sy=0;canvas.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.client
 $('controls').addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-act]');if(b){e.preventDefault();action(b.dataset.act)}});
 $('start').onclick=start;$('again').onclick=start;$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'♫ OFF':'♫ ON';if(muted)stopMusic();else audioOn()};
 function roadPoint(z,l){const p=Math.max(0,Math.min(1.15,1-z)),y=H*.28+p*p*H*.68,half=W*(.075+p*.37);return{x:W/2+l*half*.58,y,scale:.2+p*1.35,half}}
+function buildStaticBackground(){
+const c=bgctx;c.clearRect(0,0,W,H);const horizon=H*.27,floor=H*1.04;
+const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#07091d');sky.addColorStop(.48,'#17113b');sky.addColorStop(1,'#090d24');c.fillStyle=sky;c.fillRect(0,0,W,H);
+const glow=c.createRadialGradient(W*.5,horizon,5,W*.5,horizon,W*.65);glow.addColorStop(0,'#6a237b55');glow.addColorStop(1,'#080b2000');c.fillStyle=glow;c.fillRect(0,0,W,H);
+for(let side of [-1,1]){for(let i=0;i<8;i++){const bw=W*.035+i%3*4,bh=H*(.10+(i*37%13)/100),x=side<0?i*W*.055:W-i*W*.055-bw,y=horizon-bh;const g=c.createLinearGradient(x,y,x+bw,y+bh);g.addColorStop(0,'#111c42');g.addColorStop(1,'#251348');c.fillStyle=g;c.fillRect(x,y,bw,bh);c.strokeStyle='#36dff933';c.lineWidth=1;c.strokeRect(x,y,bw,bh);for(let wy=y+9;wy<y+bh-5;wy+=13){c.fillStyle='#42eaff55';for(let wx=x+5;wx<x+bw-4;wx+=10)c.fillRect(wx,wy,3,5)}}}
+c.fillStyle='#11183a';c.beginPath();c.moveTo(W*.43,horizon);c.lineTo(W*.57,horizon);c.lineTo(W*1.02,floor);c.lineTo(-W*.02,floor);c.closePath();c.fill();
+const rg=c.createLinearGradient(0,horizon,0,floor);rg.addColorStop(0,'#18244a');rg.addColorStop(.5,'#101a36');rg.addColorStop(1,'#070d20');c.fillStyle=rg;c.fill();
+c.strokeStyle='#42eaffaa';c.lineWidth=3;c.beginPath();c.moveTo(W*.43,horizon);c.lineTo(-W*.02,floor);c.moveTo(W*.57,horizon);c.lineTo(W*1.02,floor);c.stroke();
+for(let l of [-.33,.33]){c.strokeStyle='#ff5de855';c.lineWidth=1.5;c.beginPath();c.moveTo(W/2+l*W*.14,horizon);c.lineTo(W/2+l*W*.39,floor);c.stroke()}
+}
 function drawBackground(t){
-const horizon=H*.27, floor=H*1.04;
-const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#07091d');sky.addColorStop(.48,'#17113b');sky.addColorStop(1,'#090d24');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-const glow=ctx.createRadialGradient(W*.5,horizon,5,W*.5,horizon,W*.65);glow.addColorStop(0,'#6a237b55');glow.addColorStop(1,'#080b2000');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ctx.drawImage(bgCanvas,0,0,W,H);
 for(let i=0;i<stars.length;i++){const q=stars[i];ctx.fillStyle='#a9eaff';ctx.globalAlpha=.45+.35*Math.sin(t*.001+i);ctx.fillRect(q.x,q.y,q.r,q.r)}ctx.globalAlpha=1;
-for(let side of [-1,1]){for(let i=0;i<8;i++){const bw=W*.035+i%3*4,bh=H*(.10+(i*37%13)/100),x=side<0?i*W*.055:W-i*W*.055-bw,y=horizon-bh;const g=ctx.createLinearGradient(x,y,x+bw,y+bh);g.addColorStop(0,'#111c42');g.addColorStop(1,'#251348');ctx.fillStyle=g;ctx.fillRect(x,y,bw,bh);ctx.strokeStyle='#36dff933';ctx.lineWidth=1;ctx.strokeRect(x,y,bw,bh);for(let wy=y+9;wy<y+bh-5;wy+=13){ctx.fillStyle=(i+Math.floor(wy))%3?'#42eaff55':'#ff4bd855';for(let wx=x+5;wx<x+bw-4;wx+=10)ctx.fillRect(wx,wy,3,5)}}}
-ctx.fillStyle='#11183a';ctx.beginPath();ctx.moveTo(W*.43,horizon);ctx.lineTo(W*.57,horizon);ctx.lineTo(W*1.02,floor);ctx.lineTo(-W*.02,floor);ctx.closePath();ctx.fill();
-const roadGrad=ctx.createLinearGradient(0,horizon,0,floor);roadGrad.addColorStop(0,'#18244a');roadGrad.addColorStop(.5,'#101a36');roadGrad.addColorStop(1,'#070d20');ctx.fillStyle=roadGrad;ctx.fill();
-ctx.strokeStyle='#42eaffaa';ctx.lineWidth=3;ctx.shadowColor='#24dfff';ctx.shadowBlur=5;ctx.beginPath();ctx.moveTo(W*.43,horizon);ctx.lineTo(-W*.02,floor);ctx.moveTo(W*.57,horizon);ctx.lineTo(W*1.02,floor);ctx.stroke();ctx.shadowBlur=0;
 for(let k=1;k<=9;k++){const z=((k/9+road*.8)%1),p=roadPoint(z,0);ctx.strokeStyle='rgba(78,220,255,'+(.04+z*.16)+')';ctx.lineWidth=1+z*1.4;ctx.beginPath();ctx.moveTo(W/2-p.half,p.y);ctx.lineTo(W/2+p.half,p.y);ctx.stroke()}
-for(let l of [-.33,.33]){ctx.strokeStyle='#ff5de855';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(W/2+l*W*.14,horizon);ctx.lineTo(W/2+l*W*.39,floor);ctx.stroke()}
 }
 function spawnPattern(){const l=Math.floor(Math.random()*3)-1,r=Math.random();if(r<.62){for(let i=0;i<5;i++)objects.push({lane:l,z:1.12+i*.12,type:'coin',hit:false})}else{objects.push({lane:l,z:1.12,type:r<.82?'block':'gate',hit:false});const safe=[-1,0,1].filter(x=>x!==l)[Math.floor(Math.random()*2)];for(let i=0;i<3;i++)objects.push({lane:safe,z:1.36+i*.13,type:'coin',hit:false})}}
 function drawCoin(o){
