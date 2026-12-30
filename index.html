@@ -19,12 +19,13 @@
 </div>
 <script>
 (()=>{'use strict';
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
 const $=id=>document.getElementById(id);
 let W=innerWidth,H=innerHeight,D=1,last=0,fpsFrames=0,fpsStamp=0,state='menu',lane=0,laneDraw=0,jump=0,jumpV=0,slide=0,score=0,coins=0,speed=.48,spawn=0,objects=[],road=0,best=0,muted=false,audio=null,musicTimer=null,musicStep=0,stars=[];
 try{best=+(localStorage.getItem('neonRushBest')||0)}catch(e){}
-function resize(){W=innerWidth;H=innerHeight;D=devicePixelRatio||1;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);ctx.imageSmoothingEnabled=true;stars=Array.from({length:W<700?6:12},()=>({x:Math.random()*W,y:Math.random()*H*.34,r:Math.random()*1.6+.3}))}
-addEventListener('resize',resize);resize();
+let resizeTimer=0;function applyResize(){const nw=innerWidth,nh=innerHeight,nd=devicePixelRatio||1;if(nw===W&&nh===H&&nd===D)return;W=nw;H=nh;D=nd;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);ctx.imageSmoothingEnabled=true;stars=Array.from({length:W<700?6:12},()=>({x:Math.random()*W,y:Math.random()*H*.34,r:Math.random()*1.6+.3}))}
+function resize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(applyResize,180)}
+addEventListener('resize',resize);applyResize();
 function audioOn(){if(muted)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')audio.resume();/* background music disabled to reduce mobile audio workload */}catch(e){}}
 function tone(freq,dur=.12,type='sine',vol=.04,delay=0){if(!audio||muted)return;try{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
 function musicBeat(){if(state!=='play'||muted||!audio||audio.state!=='running')return;const melody=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,987.77,880,783.99,659.25,587.33];const bass=[130.81,0,130.81,0,146.83,0,146.83,0,110,0,110,0,98,0,110,0];const n=melody[musicStep%melody.length],bn=bass[musicStep%bass.length];tone(n,.13,'square',.045);if(bn)tone(bn,.20,'sawtooth',.055);if(musicStep%4===0)tone(58,.10,'sine',.07);musicStep++}
